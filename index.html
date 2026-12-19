@@ -128,7 +128,9 @@ const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 const today=()=>dkey(new Date());
 
 /* ---------- Gia đình & môn học ---------- */
-const KIDS={euro:{name:'Euro',grade:5,col:'#e8336f'},rippo:{name:'Rippo',grade:1,col:'#2448d8'}};
+const KIDS={euro:{name:'Euro',grade:5,col:'#e8336f'},rippo:{name:'Rippo',grade:1,col:'#2448d8'},ken:{name:'Ken',grade:1,col:'#0f8a5f',bg:'#d9f5e8',same:'rippo'},roy:{name:'Roy',grade:1,col:'#6741d9',bg:'#ebe3ff',same:'rippo'}};
+const IDS=Object.keys(KIDS);
+const base=id=>(KIDS[id]&&KIDS[id].same)||id;
 const FOCUS={5:'Unit 9: Our outdoor activities',1:'Unit 8: In the park'};
 const SUBJ={en:{n:'Tiếng Anh',ic:'ABC',c:'#2448d8'},ma:{n:'Toán',ic:'1+2',c:'#f07b12'},vi:{n:'Tiếng Việt',ic:'Aa',c:'#d6336c'},sc:{n:'Khoa học',n1:'Tự nhiên & Xã hội',ic:'leaf',c:'#14935a'},hg:{n:'Lịch sử & Địa lý',ic:'globe',c:'#7048e8'},ti:{n:'Tin học',ic:'</>',c:'#0b7285'},cn:{n:'Công nghệ',ic:'gear',c:'#5c6b7a'}};
 const subjFor=g=>g===1?['en','ma','vi','sc']:['en','ma','vi','sc','hg','ti','cn'];
@@ -358,7 +360,7 @@ Sử dụng tủ lạnh|Vì sao không nên mở tủ lạnh quá lâu?|Vì tố
 /* ---------- Bài cô giao (hw.js) ---------- */
 const HWL=Array.isArray(window.HW)?window.HW:[];
 const hwOf=id=>HWL.find(h=>h.id===id);
-const hwFor=kid=>HWL.filter(h=>h.kid===kid);
+const hwFor=kid=>HWL.filter(h=>h.kid===base(kid));
 for(const h of HWL){const g=KIDS[h.kid]&&KIDS[h.kid].grade;if(g&&READ[g])for(const r of h.read||[])if(!READ[g].some(x=>x.id===r.id))READ[g].push(r)}
 function hwPool(h){if(h.sets)return h.sets.flatMap((S,si)=>S.qs.map((x,qi)=>Object.assign({key:si+'.'+qi,si,pass:S.pass||''},x)));const out=[];(h.qs||[]).forEach((x,i)=>{
   if(x.outline){x.steps.forEach((st1,j)=>{if(j<x.steps.length-1)out.push({key:i+'.'+j,t:'Dàn ý',q:`Dàn ý "${x.outline}": sau ý «${st1}» là ý nào?`,ok:x.steps[j+1],bad:x.steps.filter((_,m)=>m!==j&&m!==j+1)})})}
@@ -410,8 +412,8 @@ const dayDiff=k=>Math.round((pd(k)-pd(today()))/864e5);
 const PLBL={readvi:'Đọc thành tiếng',readen:'Luyện đọc – nói tiếng Anh',unit:'Bài tuần này (Tiếng Anh)'};
 const pLabel=(x,g)=>x.startsWith('note:')?x.slice(5):x.startsWith('tv1:')?tv1Name(+x.slice(4)):x.startsWith('hw:')?'Bài cô giao: '+((hwOf(x.slice(3))||{}).title||''):PLBL[x]||sName(x,g);
 const hName=(x,g)=>x==='mix'?'Trộn các môn':x==='unit'?'Bài tuần này':x==='race'?'Thi đua':x.startsWith('tv1:')?'Tiếng Việt '+tv1Name(+x.slice(4)):x.startsWith('hw:')?'Bài cô giao – '+((hwOf(x.split(':')[1])||{}).title||''):SUBJ[x]?sName(x,g):x;
-const examsOn=(id,k)=>EXAMS[id].filter(e=>e[0]<=k&&k<=e[1]);
-function nextExam(id){const t=today();const e=EXAMS[id].filter(e=>e[1]>=t).sort((a,b)=>a[0]<b[0]?-1:1)[0];return e}
+const examsOn=(id,k)=>EXAMS[base(id)].filter(e=>e[0]<=k&&k<=e[1]);
+function nextExam(id){const t=today();const e=EXAMS[base(id)].filter(e=>e[1]>=t).sort((a,b)=>a[0]<b[0]?-1:1)[0];return e}
 function markPlan(id,key){const k=st.kids[id],t=today();k.plan=k.plan||{};k.plan[t]=k.plan[t]||{};k.plan[t][key]=1;const ks=Object.keys(k.plan).sort();while(ks.length>40)delete k.plan[ks.shift()]}
 function examLine(id){const e=nextExam(id);if(!e)return 'Đã thi xong học kì I';const n=dayDiff(e[0]);return n<=0?`Đang trong lịch thi: ${e[2]}`:`Thi gần nhất: ${e[2]} · còn ${n} ngày`}
 function report(id){
@@ -421,7 +423,7 @@ function report(id){
   const sub=[...new Set(hs.map(h=>hName(h.s,g)))];
   const hwl=hwFor(id).map(h=>{const [a,n]=hwProg(id,h);return h.title+': thuộc '+a+'/'+n+' câu'});
   const rd=Object.entries(k.read||{}).filter(([,v])=>v.d===t).map(([rid,v])=>{const x=READ[g].find(z=>z.id===rid);return (x?x.t:rid)+' '+v.pc+'%'});
-  const items=PLAN[id][t]||[],done=(k.plan||{})[t]||{};
+  const items=PLAN[base(id)][t]||[],done=(k.plan||{})[t]||{};
   const plan=items.filter(x=>!x.startsWith('note:')).map(x=>(done[x]?'[x] ':'[ ] ')+pLabel(x,g));
   const e=nextExam(id);
   return [`${K.name} – ${wd(t)} ${dd(t)}`,
@@ -440,7 +442,7 @@ async function sendReport(id){
   m.hidden=false;m.innerHTML=`<div class="mb"><h2 style="font-size:24px">Kết quả gửi mẹ</h2><p class="small">${ok?'Đã sao chép. Con mở Zalo, dán vào tin nhắn gửi mẹ nhé.':'Con chụp màn hình này gửi mẹ nhé.'}</p><pre style="white-space:pre-wrap;font:15px/1.5 Nunito,sans-serif;background:var(--card);padding:12px;border-radius:12px">${esc(txt)}</pre><div class="row" style="justify-content:flex-end"><button class="btn p" data-a="mclose">Xong</button></div></div>`;
 }
 function todayCard(id){
-  const g=KIDS[id].grade,t=today(),items=PLAN[id][t],k=st.kids[id],done=(k.plan||{})[t]||{},ex=examsOn(id,t);
+  const g=KIDS[id].grade,t=today(),items=PLAN[base(id)][t],k=st.kids[id],done=(k.plan||{})[t]||{},ex=examsOn(id,t);
   const e=nextExam(id);
   let h=`<div class="panel" style="margin-top:16px;border:3px solid var(--sun)"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Hôm nay ôn gì? <span class="small">${wd(t)} ${dd(t)}</span></h3><span class="row"><button class="btn k" data-a="rep">Gửi kết quả cho mẹ</button><button class="btn" data-a="plan">Xem cả lịch</button></span></div>`;
   if(ex.length)h+=`<p style="margin:10px 0 0;font-weight:800;color:var(--no)">Hôm nay có thi: ${ex.map(x=>esc(x[2])+' ('+esc(x[3])+')').join(', ')}</p>`;
@@ -450,9 +452,9 @@ function todayCard(id){
   return h+'</div>';
 }
 function vPlan(){
-  const id=ui.kid,g=KIDS[id].grade,k=st.kids[id],keys=[...new Set(Object.keys(PLAN[id]).concat(EXAMS[id].map(e=>e[0])))].sort(),t=today();
-  return `<div class="panel"><h3 style="margin-top:0">Lịch thi học kì I – lớp ${g}</h3><ul class="l">${EXAMS[id].slice().sort((a,b)=>a[0]<b[0]?-1:1).map(e=>`<li><span><strong>${esc(e[2])}</strong></span><span>${e[0]===e[1]?wd(e[0])+' '+dd(e[0]):dd(e[0])+' – '+dd(e[1])} · ${esc(e[3])}</span></li>`).join('')}</ul></div>
-  <div class="panel"><h3 style="margin-top:0">Kế hoạch ôn từng ngày</h3><ul class="l">${keys.map(d=>{const ex=EXAMS[id].filter(e=>e[0]===d),it=PLAN[id][d]||[],done=(k.plan||{})[d]||{};return `<li style="${d===t?'background:color-mix(in srgb,var(--sun) 25%,transparent);border-radius:10px;padding:8px':''}${d<t?';opacity:.55':''}"><span style="min-width:5.5em"><strong>${wd(d)} ${dd(d)}</strong>${d===t?' · hôm nay':''}</span><span style="flex:1;text-align:right">${ex.map(e=>`<span style="color:var(--no);font-weight:800">Thi ${esc(e[2])}</span>`).join('<br>')}${ex.length&&it.length?'<br>':''}${it.map(x=>(done[x]?'✓ ':'')+esc(pLabel(x,g))).join(' · ')}</span></li>`}).join('')}</ul></div>
+  const id=ui.kid,g=KIDS[id].grade,k=st.kids[id],keys=[...new Set(Object.keys(PLAN[base(id)]).concat(EXAMS[base(id)].map(e=>e[0])))].sort(),t=today();
+  return `<div class="panel"><h3 style="margin-top:0">Lịch thi học kì I – lớp ${g}</h3><ul class="l">${EXAMS[base(id)].slice().sort((a,b)=>a[0]<b[0]?-1:1).map(e=>`<li><span><strong>${esc(e[2])}</strong></span><span>${e[0]===e[1]?wd(e[0])+' '+dd(e[0]):dd(e[0])+' – '+dd(e[1])} · ${esc(e[3])}</span></li>`).join('')}</ul></div>
+  <div class="panel"><h3 style="margin-top:0">Kế hoạch ôn từng ngày</h3><ul class="l">${keys.map(d=>{const ex=EXAMS[base(id)].filter(e=>e[0]===d),it=PLAN[base(id)][d]||[],done=(k.plan||{})[d]||{};return `<li style="${d===t?'background:color-mix(in srgb,var(--sun) 25%,transparent);border-radius:10px;padding:8px':''}${d<t?';opacity:.55':''}"><span style="min-width:5.5em"><strong>${wd(d)} ${dd(d)}</strong>${d===t?' · hôm nay':''}</span><span style="flex:1;text-align:right">${ex.map(e=>`<span style="color:var(--no);font-weight:800">Thi ${esc(e[2])}</span>`).join('<br>')}${ex.length&&it.length?'<br>':''}${it.map(x=>(done[x]?'✓ ':'')+esc(pLabel(x,g))).join(' · ')}</span></li>`}).join('')}</ul></div>
   <p class="small">Lịch theo thông báo ngày 14/12/2026 của trường. Tiếng Anh nói và Tin học thực hành (lớp 5) thi trong tuần 21–25/12 theo lịch riêng của lớp; Đọc thành tiếng thi 30 hoặc 31/12.</p>`;
 }
 
@@ -462,10 +464,12 @@ const SPK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L
 const MIC='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>';
 function face(id){
   const e=id==='euro',m=id==='mom';
-  const bg=e?'#ffe0ec':m?'#fff1c2':'#dfe7ff', shirt=e?'#ff4f8b':m?'#f07b12':'#2448d8';
+  const K=KIDS[id]||{},bg=e?'#ffe0ec':m?'#fff1c2':K.bg||'#dfe7ff', shirt=e?'#ff4f8b':m?'#f07b12':K.col||'#2448d8';
   const back=e?'<path d="M30 58c-4 22-2 44 6 56h48c8-12 10-34 6-56z" fill="#3b2416"/>':'';
   const hair=e?'<path d="M32 56c-2-22 12-34 28-34s30 12 28 34c-6-10-14-15-22-16-4 5-14 8-24 6-4 3-7 6-10 10z" fill="#3b2416"/><path d="M80 30l12-10 2 14zM80 30l14 6-10 8z" fill="#ff4f8b"/><circle cx="82" cy="31" r="4" fill="#ff8fb3"/><circle cx="43" cy="66" r="4.5" fill="#ff9fb8"/><circle cx="77" cy="66" r="4.5" fill="#ff9fb8"/>'
    :m?'<path d="M28 86c-6-30 4-62 32-62s38 32 32 62c-4-14-6-30-8-38-8 4-30 4-48 0-2 8-4 24-8 38z" fill="#2a1a10"/>'
+   :id==='ken'?'<path d="M31 54c-3-22 12-32 29-32s32 10 29 32c-3-8-8-13-14-15-10 6-28 6-38 0-3 4-5 9-6 15z" fill="#1f140c"/>'
+   :id==='roy'?'<g fill="#5a3418"><circle cx="38" cy="42" r="9"/><circle cx="50" cy="33" r="10"/><circle cx="64" cy="31" r="10"/><circle cx="77" cy="36" r="9"/><circle cx="85" cy="47" r="8"/><circle cx="34" cy="53" r="7"/></g>'
    :'<path d="M32 52c-3-20 11-30 28-30s31 10 28 30c-2-6-6-10-10-12l-4 6-5-7-6 6-5-7-6 7-5-6c-6 3-12 8-15 13z" fill="#3b2416"/><path d="M58 24l4-10 5 9z" fill="#3b2416"/>';
   return `<svg class="av" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="${bg}"/>${back}<path d="M22 120c4-26 18-36 38-36s34 10 38 36z" fill="${shirt}"/><circle cx="60" cy="58" r="28" fill="#f7c59f"/>${hair}<circle cx="49" cy="58" r="3.2" fill="#14162b"/><circle cx="71" cy="58" r="3.2" fill="#14162b"/><path d="M50 70q10 9 20 0" fill="none" stroke="#14162b" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
@@ -567,7 +571,7 @@ function tv1Card(id){if(KIDS[id].grade!==1||!TV1.length)return '';const k=st.kid
 
 /* ---------- Lưu trữ ---------- */
 const blank=()=>({stars:0,earned:0,piggy:0,quizzes:0,best:0,speakOK:0,perfect:0,stats:{},days:{},badges:[],hist:[]});
-const st={kids:{euro:blank(),rippo:blank()},cfg:{pin:'1234',rs:20,rv:5000,goal:10},red:{}};
+const st={kids:Object.fromEntries(Object.keys(KIDS).map(i=>[i,blank()])),cfg:{pin:'1234',rs:20,rv:5000,goal:10},red:{}};
 let DB=null,MODE='wait',loaded=false,warn='';
 const tm={},busy={},again={};
 const pathData=p=>p==='config/main'?st.cfg:p.startsWith('kids/')?st.kids[p.slice(5)]:st.red[p.slice(7)];
@@ -583,11 +587,11 @@ async function initData(){
   if(!DB){clearTimeout(tmr);MODE='local';loadLocal();loaded=true;render();return}
   MODE='db';const got=new Set(),need=4;
   const done=k=>{got.add(k);if(got.size>=need&&!loaded){loaded=true;clearTimeout(tmr);warn='';render()}else if(loaded&&quiet())render()};
-  for(const id of ['euro','rippo'])DB.doc('kids/'+id).onSnapshot(s=>{const p='kids/'+id;if(!tm[p]&&!busy[p]&&!s.metadata.hasPendingWrites&&s.exists)st.kids[id]=fix(JSON.parse(JSON.stringify(s.data())));if(!s.metadata.fromCache)done(p)},e=>{done('kids/'+id)});
+  for(const id of IDS)DB.doc('kids/'+id).onSnapshot(s=>{const p='kids/'+id;if(!tm[p]&&!busy[p]&&!s.metadata.hasPendingWrites&&s.exists)st.kids[id]=fix(JSON.parse(JSON.stringify(s.data())));if(!s.metadata.fromCache)done(p)},e=>{done('kids/'+id)});
   DB.doc('config/main').onSnapshot(s=>{if(!tm['config/main']&&!busy['config/main']&&s.exists)st.cfg=Object.assign({pin:'1234',rs:20,rv:5000,goal:10},JSON.parse(JSON.stringify(s.data())));if(!s.metadata.fromCache)done('cfg')},()=>done('cfg'));
   DB.collection('redeem').onSnapshot(qs=>{const r={};qs.docs.forEach(d=>{if(d.exists)r[d.id]=JSON.parse(JSON.stringify(d.data()))});for(const id in st.red)if(tm['redeem/'+id]||busy['redeem/'+id])r[id]=st.red[id];st.red=r;if(!qs.metadata.fromCache)done('red')},()=>done('red'));
 }
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem('lhnm')||'null');if(d){st.kids.euro=fix(d.kids&&d.kids.euro);st.kids.rippo=fix(d.kids&&d.kids.rippo);Object.assign(st.cfg,d.cfg||{});st.red=d.red||{}}}catch(e){}warn='Đang lưu trên trình duyệt của máy này (chưa đồng bộ sang máy khác).'}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem('lhnm')||'null');if(d){for(const i of IDS)st.kids[i]=fix(d.kids&&d.kids[i]);Object.assign(st.cfg,d.cfg||{});st.red=d.red||{}}}catch(e){}warn='Đang lưu trên trình duyệt của máy này (chưa đồng bộ sang máy khác).'}
 
 /* ---------- Đồng bộ gia đình (Firebase Firestore) ---------- */
 const FS=(()=>{
@@ -636,7 +640,7 @@ const FS=(()=>{
         if(first&&p==='config/main'){const v=Object.assign({},st.cfg,got[p],{lock:Object.assign({},st.cfg.lock,got[p].lock)});if(JSON.stringify(v)!==JSON.stringify(got[p]))dirty[p]=1;apply(p,v);continue}
         apply(p,got[p]);
       }
-      if(first){for(const p of ['kids/euro','kids/rippo','config/main'].concat(Object.keys(st.red).map(i=>'redeem/'+i)))if(!(p in got))dirty[p]=1;ls('bder_synced','1')}
+      if(first){for(const p of IDS.map(i=>'kids/'+i).concat(['config/main']).concat(Object.keys(st.red).map(i=>'redeem/'+i)))if(!(p in got))dirty[p]=1;ls('bder_synced','1')}
       keepDirty();saveLocal();
       if(JSON.stringify(st)!==before&&quiet())render();
       status(true);
@@ -681,7 +685,7 @@ function drawNote(){const n=$('#note');if(n){n.textContent=warn;n.hidden=!warn}}
 function header(){
   const v=ui.view,kid=ui.kid&&KIDS[ui.kid];
   $('#back').hidden=v==='home';
-  $('#ttl').textContent={home:'Biệt đội Euro Rippo',kid:kid?'Góc học của '+kid.name:'',quiz:kid?kid.name+' đang học':'',done:'Hoàn thành bài',shop:'Heo đất của '+(kid?kid.name:''),badges:'Huy hiệu của '+(kid?kid.name:''),mom:'Góc của mẹ',hw:'Bài cô giao · '+(kid?kid.name:''),plan:'Lịch ôn thi · '+(kid?kid.name:''),readList:'Luyện đọc · '+(kid?kid.name:''),read:'Luyện đọc · '+(kid?kid.name:''),raceSetup:'Thi đua chị em',race:'Thi đua chị em',raceDone:'Kết quả thi đua'}[v]||'Biệt đội Euro Rippo';
+  $('#ttl').textContent={home:'Biệt đội Euro Rippo',kid:kid?'Góc học của '+kid.name:'',quiz:kid?kid.name+' đang học':'',done:'Hoàn thành bài',shop:'Heo đất của '+(kid?kid.name:''),badges:'Huy hiệu của '+(kid?kid.name:''),mom:'Góc của mẹ',hw:'Bài cô giao · '+(kid?kid.name:''),plan:'Lịch ôn thi · '+(kid?kid.name:''),readList:'Luyện đọc · '+(kid?kid.name:''),read:'Luyện đọc · '+(kid?kid.name:''),raceSetup:'Thi đua biệt đội',race:'Thi đua biệt đội',raceDone:'Kết quả thi đua'}[v]||'Biệt đội Euro Rippo';
   $('#hchip').innerHTML=kid&&['kid','quiz','done','shop','badges','readList','read'].includes(v)?`<span class="chip">${STAR} ${st.kids[ui.kid].stars}</span>`:'';
 }
 function render(){
@@ -697,11 +701,11 @@ function render(){
 
 /* ---------- Màn hình chính ---------- */
 function vHome(){
-  if(!loaded)return '<div class="panel center"><p class="ti" style="font-size:28px">Đang mở lớp học…</p><p class="small">Đang tải sao và tiến độ của hai bạn.</p></div>';
-  const team=st.kids.euro.earned+st.kids.rippo.earned;
+  if(!loaded)return '<div class="panel center"><p class="ti" style="font-size:28px">Đang mở lớp học…</p><p class="small">Đang tải sao và tiến độ của cả biệt đội.</p></div>';
+  const team=IDS.reduce((a,i)=>a+st.kids[i].earned,0);
   return `<div class="panel" style="background:var(--sun);color:#14162b;display:flex;align-items:center;gap:12px;flex-wrap:wrap">${STAR.replace('class="st"','width="40" height="40"')}<div><b class="ti" style="font-size:24px">Cả biệt đội đã gom ${team} sao</b><br><span style="font-weight:700">Còn ${100-team%100} sao nữa là cán mốc ${(Math.floor(team/100)+1)*100} sao!</span></div></div>
-  <div class="kids">${['euro','rippo'].map(id=>{const K=KIDS[id],k=st.kids[id],L=lvl(k),tn=todayN(k);return `<button class="kid" style="background:${K.col}" data-a="kid" data-k="${id}">${face(id)}<span class="sub">Lớp ${K.grade} · Cấp ${L.n}${lockOf(id)?' · Có mật mã':''}</span><h2>${K.name}</h2><span class="sub">${STAR} ${k.stars} sao · Heo đất ${vnd(k.piggy)}</span><span class="sub">${esc(examLine(id))}</span><span class="sub">Hôm nay: ${tn}/${st.cfg.goal} câu</span><div class="bar"><i style="width:${Math.min(100,tn/st.cfg.goal*100)}%"></i></div></button>`}).join('')}</div>
-  <div class="wide"><button class="btn y" data-a="raceSetup">${STAR} Thi đua chị em</button><button class="btn" style="background:#14162b;color:#fff" data-a="mom">${face('mom').replace('class="av"','width="56" height="56"')} Góc của mẹ</button></div>`;
+  <div class="kids">${IDS.map(id=>{const K=KIDS[id],k=st.kids[id],L=lvl(k),tn=todayN(k);return `<button class="kid" style="background:${K.col}" data-a="kid" data-k="${id}">${face(id)}<span class="sub">Lớp ${K.grade} · Cấp ${L.n}${lockOf(id)?' · Có mật mã':''}</span><h2>${K.name}</h2><span class="sub">${STAR} ${k.stars} sao · Heo đất ${vnd(k.piggy)}</span><span class="sub">${esc(examLine(id))}</span><span class="sub">Hôm nay: ${tn}/${st.cfg.goal} câu</span><div class="bar"><i style="width:${Math.min(100,tn/st.cfg.goal*100)}%"></i></div></button>`}).join('')}</div>
+  <div class="wide"><button class="btn y" data-a="raceSetup">${STAR} Thi đua biệt đội</button><button class="btn" style="background:#14162b;color:#fff" data-a="mom">${face('mom').replace('class="av"','width="56" height="56"')} Góc của mẹ</button></div>`;
 }
 function vKid(){
   const id=ui.kid,K=KIDS[id],k=st.kids[id],L=lvl(k),tn=todayN(k);
@@ -839,7 +843,7 @@ function lkKey(v){lk.buf.push(v);lk.msg='';if(lk.buf.length<3){drawLock();return
   if(lk.set){st.cfg.lock=Object.assign({},st.cfg.lock,{[lk.id]:code});save('config/main');$('#modal').hidden=true;render();return}
   if(code===lockOf(lk.id)){$('#modal').hidden=true;ui.kid=lk.id;go('kid')}else{lk.buf=[];lk.msg='Chưa đúng, con thử lại nhé';drawLock()}}
 function enterKid(id){if(lockOf(id))askLock(id);else{ui.kid=id;go('kid')}}
-function lockPanel(){return `<div class="panel"><h3 style="margin-top:0">Khóa cho từng con</h3><p class="small" style="margin-top:0">Mỗi con có mật mã 3 hình riêng. Rippo chưa biết mật mã của chị thì không vào được góc của Euro.</p><ul class="l">${['euro','rippo'].map(id=>{const c=lockOf(id);return `<li><span><strong>${KIDS[id].name}</strong> · ${c?'Mật mã: <span style="font-size:24px">'+c.split('-').map(i=>LKP[+i]).join(' ')+'</span>':'Không khóa'}</span><span class="row"><button class="btn p" data-a="setlock" data-k="${id}">${c?'Đổi mật mã':'Đặt mật mã'}</button>${c?`<button class="btn" data-a="unlock" data-k="${id}">Bỏ khóa</button>`:''}</span></li>`}).join('')}</ul></div>`}
+function lockPanel(){return `<div class="panel"><h3 style="margin-top:0">Khóa cho từng con</h3><p class="small" style="margin-top:0">Mỗi con có mật mã 3 hình riêng. Bạn nào không biết mật mã thì không vào được góc của bạn khác.</p><ul class="l">${IDS.map(id=>{const c=lockOf(id);return `<li><span><strong>${KIDS[id].name}</strong> · ${c?'Mật mã: <span style="font-size:24px">'+c.split('-').map(i=>LKP[+i]).join(' ')+'</span>':'Không khóa'}</span><span class="row"><button class="btn p" data-a="setlock" data-k="${id}">${c?'Đổi mật mã':'Đặt mật mã'}</button>${c?`<button class="btn" data-a="unlock" data-k="${id}">Bỏ khóa</button>`:''}</span></li>`}).join('')}</ul></div>`}
 
 function askPin(){pinBuf='';drawPin()}
 function drawPin(){const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="mb" role="dialog" aria-label="Nhập mã PIN"><h2 style="font-size:28px">Góc của mẹ</h2><p class="small">Nhập mã PIN 4 số${st.cfg.pin==='1234'?' (mặc định 1234, mẹ nhớ đổi nhé)':''}.</p><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}</div><p id="pe" class="center" style="color:var(--no);font-weight:800;min-height:24px"></p><div class="pad">${[1,2,3,4,5,6,7,8,9,'×',0,'⌫'].map(x=>`<button data-a="pin" data-v="${x}">${x}</button>`).join('')}</div></div>`}
@@ -848,7 +852,7 @@ function vMom(){
   const pend=Object.entries(st.red).filter(([,r])=>r.status==='pending').sort((a,b)=>a[1].at-b[1].at);
   const c=st.cfg;
   return `<div class="panel"><h3 style="margin-top:0">Chờ mẹ duyệt (${pend.length})</h3>${pend.length?`<ul class="l">${pend.map(([id,r])=>`<li><span><strong>${esc(KIDS[r.kid]?.name||'')}</strong> đổi ${r.stars} sao → <strong>${vnd(r.vnd)}</strong> · ${new Date(r.at).toLocaleString('vi-VN')}</span><span class="row"><button class="btn p" data-a="ok" data-r="${esc(id)}">Đã bỏ heo</button><button class="btn" data-a="no" data-r="${esc(id)}">Từ chối, trả sao</button></span></li>`).join('')}</ul>`:'<p class="small">Không có yêu cầu nào.</p>'}</div>
-  <div class="two">${['euro','rippo'].map(momKid).join('')}</div>
+  <div class="two">${IDS.map(momKid).join('')}</div>
   ${fsPanel()}
   ${lockPanel()}
   <div class="panel"><h3 style="margin-top:0">Sao lưu / Khôi phục</h3><p class="small" style="margin-top:0">Sao lưu: bấm Sao chép rồi dán mã vào Zalo hoặc ghi chú của mẹ. Khi đổi máy hoặc lỡ mất dữ liệu, dán mã vào ô dưới rồi bấm Khôi phục.</p><div class="row"><button class="btn p" data-a="bk">Sao chép mã sao lưu</button><span id="bkMsg" class="small"></span></div><textarea id="bkIn" class="t" rows="3" placeholder="Dán mã sao lưu vào đây" style="font-size:14px"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-a="rs">Khôi phục từ mã</button></div></div>
@@ -882,8 +886,8 @@ const pGrade=p=>p==='mom'?5:KIDS[p].grade;
 const pName=p=>p==='mom'?'Mẹ':KIDS[p].name;
 const pCol=p=>p==='mom'?'#14162b':KIDS[p].col;
 function vRaceSetup(){
-  const r=ui.rs||(ui.rs={players:['euro','rippo'],rounds:5,subs:['en','ma','vi','sc','hg']});
-  return `<div class="panel"><h3 style="margin-top:0">Ai chơi?</h3><div class="pick">${['euro','rippo','mom'].map(p=>`<button class="${r.players.includes(p)?'on':''}" data-a="rp" data-p="${p}">${face(p).replace('class="av"','width="40" height="40"')} ${pName(p)}</button>`).join('')}</div>
+  const r=ui.rs||(ui.rs={players:IDS.slice(),rounds:5,subs:['en','ma','vi','sc','hg']});
+  return `<div class="panel"><h3 style="margin-top:0">Ai chơi?</h3><div class="pick">${IDS.concat(['mom']).map(p=>`<button class="${r.players.includes(p)?'on':''}" data-a="rp" data-p="${p}">${face(p).replace('class="av"','width="40" height="40"')} ${pName(p)}</button>`).join('')}</div>
   <h3>Mỗi người mấy câu?</h3><div class="pick">${[3,5,10].map(n=>`<button class="${r.rounds===n?'on':''}" data-a="rr" data-n="${n}">${n} câu</button>`).join('')}</div>
   <h3>Môn nào?</h3><div class="pick">${Object.keys(SUBJ).map(s=>`<button class="${r.subs.includes(s)?'on':''}" data-a="rsub" data-s="${s}">${esc(SUBJ[s].n1?SUBJ[s].n+' / TN&XH':SUBJ[s].n)}</button>`).join('')}</div>
   <p class="small">Mỗi người nhận câu hỏi đúng lớp của mình (mẹ nhận câu lớp 5). Đúng mỗi câu +1 sao, người thắng được thưởng thêm 3 sao.</p>
@@ -928,7 +932,7 @@ document.addEventListener('click',e=>{
   if(a==='kid'){if(ui.view==='home'||ui.kid!==d.k)enterKid(d.k);else go('kid')}
   else if(a==='lk')lkKey(+d.v);
   else if(a==='bk'){const code='BDER1:'+btoa(unescape(encodeURIComponent(JSON.stringify({kids:st.kids,cfg:st.cfg,red:st.red}))));const m=$('#bkMsg');const show=()=>{$('#bkIn').value=code;m.textContent='Mã đã hiện ở ô dưới, mẹ chọn hết rồi sao chép nhé.'};try{navigator.clipboard.writeText(code).then(()=>{m.textContent='Đã sao chép mã ('+Math.round(code.length/1024)+' KB). Mẹ dán vào Zalo hoặc ghi chú để giữ.'},show)}catch(e){show()}}
-  else if(a==='rs'){const v=$('#bkIn').value.trim(),m=$('#bkMsg');let d2=null;try{if(!v.startsWith('BDER1:'))throw 0;d2=JSON.parse(decodeURIComponent(escape(atob(v.slice(6)))))}catch(e){m.textContent='Mã không đúng, mẹ kiểm tra lại nhé.';return}confirmBox('Khôi phục sẽ thay toàn bộ sao, heo đất, tiến độ hiện tại bằng dữ liệu trong mã. Tiếp tục?',()=>{st.kids.euro=fix(d2.kids&&d2.kids.euro);st.kids.rippo=fix(d2.kids&&d2.kids.rippo);Object.assign(st.cfg,d2.cfg||{});st.red=d2.red||{};save('kids/euro');save('kids/rippo');save('config/main');for(const id in st.red)save('redeem/'+id);render()})}
+  else if(a==='rs'){const v=$('#bkIn').value.trim(),m=$('#bkMsg');let d2=null;try{if(!v.startsWith('BDER1:'))throw 0;d2=JSON.parse(decodeURIComponent(escape(atob(v.slice(6)))))}catch(e){m.textContent='Mã không đúng, mẹ kiểm tra lại nhé.';return}confirmBox('Khôi phục sẽ thay toàn bộ sao, heo đất, tiến độ hiện tại bằng dữ liệu trong mã. Tiếp tục?',()=>{for(const i of IDS)st.kids[i]=fix(d2.kids&&d2.kids[i]);Object.assign(st.cfg,d2.cfg||{});st.red=d2.red||{};IDS.forEach(i=>save('kids/'+i));save('config/main');for(const id in st.red)save('redeem/'+id);render()})}
   else if(a==='setlock')askLock(d.k,true);
   else if(a==='famSync'){FS.pull()}
   else if(a==='famShare'){const L=FS.link(),m=$('#famMsg');const cp=()=>{try{navigator.clipboard.writeText(L).then(()=>{m.textContent='Đã sao chép link.'},()=>{m.textContent=L})}catch(e){m.textContent=L}};if(navigator.share)navigator.share({title:'Biệt đội Euro Rippo',url:L}).catch(cp);else cp()}
