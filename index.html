@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Biệt đội Euro Rippo</title>
 <meta name="claude:search" content="Ứng dụng học tập gia đình mang tên Biệt đội,  cho hai bé lớp 1 và lớp 5: tiếng Anh theo chủ đề, Toán, Tiếng Việt, Khoa học, Tự nhiên và Xã hội, Lịch sử và Địa lý. Bé trả lời câu hỏi trắc nghiệm, nghe phát âm, luyện nói, tích sao, nhận huy hiệu, thi đua anh em và đổi sao lấy tiền bỏ heo đất. Có góc phụ huynh xem tiến độ và duyệt đổi thưởng. Giống một app học kiểu flashcard và quiz cho trẻ em.">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2448d8"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Biệt đội">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -819,6 +820,7 @@ function start(d){
     window.claude.use('tts').then(x=>{if(x)TTS=x}).catch(()=>{});
   }
 }
+if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(H&&H.ready)H.ready(start);else start(H&&H.data||{});
 }
 </script>
