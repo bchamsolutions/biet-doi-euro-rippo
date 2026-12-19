@@ -110,7 +110,13 @@ label.f input{font-size:16px;padding:10px 12px;border-radius:12px;border:2px sol
 </style></head><body>
 <header class="top"><div class="in"><button class="back" id="back" hidden>← Quay lại</button><h1 id="ttl">Biệt đội nhà Choa</h1><span id="hchip"></span></div></header>
 <main id="app"><p>Đang mở lớp học…</p></main>
-<script>window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&a.innerHTML.indexOf('Đang mở lớp học')>-1&&!/panel/.test(a.innerHTML))a.innerHTML='<p style="padding:16px">Máy này chưa mở được app. Mẹ chụp màn hình này gửi Claude nhé.<br><small>'+String(m).replace(/</g,'&lt;')+' · dòng '+l+' · '+navigator.userAgent.replace(/</g,'')+'</small></p>'};setTimeout(function(){var a=document.getElementById('app');if(a&&a.innerHTML.indexOf('<p>Đang mở lớp học')===0)a.innerHTML+='<p style="padding:0 16px"><small>Vẫn chưa mở được. Mẹ chụp màn hình này gửi Claude nhé.<br>'+navigator.userAgent.replace(/</g,'')+'</small></p>'},12000)</script>
+<script>if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(e){o[e[0]]=e[1]});return o};
+if(!Array.prototype.flat)Object.defineProperty(Array.prototype,'flat',{configurable:true,writable:true,value:function(d){d=d===undefined?1:d;return d<1?this.slice():this.reduce(function(a,x){return a.concat(Array.isArray(x)?x.flat(d-1):[x])},[])}});
+if(!Array.prototype.flatMap)Object.defineProperty(Array.prototype,'flatMap',{configurable:true,writable:true,value:function(f,t){return this.map(f,t).flat(1)}});
+if(window.Promise&&!Promise.prototype.finally)Promise.prototype.finally=function(f){return this.then(function(v){return Promise.resolve(f()).then(function(){return v})},function(e){return Promise.resolve(f()).then(function(){throw e})})};
+if(!String.prototype.trimStart)String.prototype.trimStart=function(){return this.replace(/^\s+/,'')};
+if(!String.prototype.trimEnd)String.prototype.trimEnd=function(){return this.replace(/\s+$/,'')};
+window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&a.innerHTML.indexOf('Đang mở lớp học')>-1&&!/panel/.test(a.innerHTML))a.innerHTML='<p style="padding:16px">Máy này chưa mở được app. Mẹ chụp màn hình này gửi Claude nhé.<br><small>'+String(m).replace(/</g,'&lt;')+' · dòng '+l+' · '+navigator.userAgent.replace(/</g,'')+'</small></p>'};setTimeout(function(){var a=document.getElementById('app');if(a&&a.innerHTML.indexOf('<p>Đang mở lớp học')===0)a.innerHTML+='<p style="padding:0 16px"><small>Vẫn chưa mở được. Mẹ chụp màn hình này gửi Claude nhé.<br>'+navigator.userAgent.replace(/</g,'')+'</small></p>'},12000)</script>
 <div id="modal" hidden></div>
 <script src="hw.js"></script>
 <script src="hw-de4.js"></script>
@@ -552,7 +558,7 @@ function genSet(s,g,n,kid){return pickSet(()=>{const sub=s==='mix'?(R(3)?pick(su
 const TML=['aàáảãạ','ăằắẳẵặ','âầấẩẫậ','eèéẻẽẹ','êềếểễệ','iìíỉĩị','oòóỏõọ','ôồốổỗộ','ơờớởỡợ','uùúủũụ','ưừứửữự','yỳýỷỹỵ'];
 const bch=c=>{for(const r of TML){if(r.includes(c))return r[0]}return c};
 const ONS=['ngh','ng','gh','gi','kh','nh','ph','th','tr','ch','qu','b','c','d','đ','g','h','k','l','m','n','p','r','s','t','v','x'];
-function rhyme(w){const t=[...w.toLowerCase().normalize('NFC').replace(/[^\p{L}]/gu,'')].map(bch).join('');const o=ONS.find(x=>t.startsWith(x)&&t.length>x.length)||'';let r=t.slice(o.length);if(o==='gi'&&r[0]==='ê')r='i'+r;return r}
+function rhyme(w){const t=[...w.toLowerCase().normalize('NFC').replace(/[^a-zA-Z\u00C0-\u024F\u1E00-\u1EFF]/g,'')].map(bch).join('');const o=ONS.find(x=>t.startsWith(x)&&t.length>x.length)||'';let r=t.slice(o.length);if(o==='gi'&&r[0]==='ê')r='i'+r;return r}
 const TV1=(window.TV1L||[]);
 function tv1L(n){const L=TV1.find(x=>x.n===n);if(L)return L;const pr=TV1.filter(x=>x.n<n&&x.n>n-5);if(!pr.length)return null;const v={};let s2=[];pr.forEach(x=>{Object.assign(v,x.v);s2=s2.concat(x.s)});return {n,rev:1,v,s:s2}}
 const tv1Lessons=()=>{const ns=[...new Set(TV1.map(x=>x.n))];const all=[];for(let n=Math.min(...ns);n<=Math.max(...ns)+1;n++)if(tv1L(n))all.push(n);return all};
@@ -787,8 +793,8 @@ function vDone(){const s=ui.sum,k=st.kids[ui.kid];return `<div class="qwrap"><di
 
 /* ---------- Luyện đọc ---------- */
 const words=s=>s.split(/(\s+)/);
-const clean=(w,l)=>l==='vi'?w.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,''):w.toLowerCase().replace(/[^a-z']/g,'');
-const normVI=s=>s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').split(' ').filter(Boolean);
+const clean=(w,l)=>l==='vi'?w.normalize('NFC').toLowerCase().replace(/[^a-zA-Z\u00C0-\u024F\u1E00-\u1EFF0-9]/g,''):w.toLowerCase().replace(/[^a-z']/g,'');
+const normVI=s=>s.normalize('NFC').toLowerCase().replace(/[^a-zA-Z\u00C0-\u024F\u1E00-\u1EFF0-9]+/g,' ').split(' ').filter(Boolean);
 const normL=(s,l)=>l==='vi'?normVI(s):normEN(s);
 const curR=()=>READ[KIDS[ui.kid].grade].find(x=>x.id===ui.rid);
 function vReadList(){const g=KIDS[ui.kid].grade,k=st.kids[ui.kid],rd=k.read||{};const sec=(ttl,L)=>`<h3>${ttl}</h3><div class="subs" style="margin-top:0;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${L.map(r=>`<button class="sb" data-a="read" data-r="${r.id}"><b>${esc(r.t)}</b><small>${r.p.length} câu${rd[r.id]?` · lần gần nhất đúng ${rd[r.id].pc}%`:''}</small></button>`).join('')}</div>`;return sec('Tiếng Việt – đọc thành tiếng',READ[g].filter(r=>r.lang==='vi'))+sec('Tiếng Anh',READ[g].filter(r=>r.lang!=='vi'))}
