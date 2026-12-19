@@ -387,10 +387,33 @@ const examsOn=(id,k)=>EXAMS[id].filter(e=>e[0]<=k&&k<=e[1]);
 function nextExam(id){const t=today();const e=EXAMS[id].filter(e=>e[1]>=t).sort((a,b)=>a[0]<b[0]?-1:1)[0];return e}
 function markPlan(id,key){const k=st.kids[id],t=today();k.plan=k.plan||{};k.plan[t]=k.plan[t]||{};k.plan[t][key]=1;const ks=Object.keys(k.plan).sort();while(ks.length>40)delete k.plan[ks.shift()]}
 function examLine(id){const e=nextExam(id);if(!e)return 'Đã thi xong học kì I';const n=dayDiff(e[0]);return n<=0?`Đang trong lịch thi: ${e[2]}`:`Thi gần nhất: ${e[2]} · còn ${n} ngày`}
+function report(id){
+  const K=KIDS[id],k=st.kids[id],t=today(),g=K.grade;
+  const hs=k.hist.filter(h=>dkey(new Date(h.d))===t);
+  const q=hs.reduce((a,h)=>a+h.n,0),r=hs.reduce((a,h)=>a+h.r,0);
+  const sub=[...new Set(hs.map(h=>h.s==='mix'?'Trộn các môn':h.s==='unit'?'Bài tuần này':h.s==='race'?'Thi đua':SUBJ[h.s]?sName(h.s,g):h.s))];
+  const rd=Object.entries(k.read||{}).filter(([,v])=>v.d===t).map(([rid,v])=>{const x=READ[g].find(z=>z.id===rid);return (x?x.t:rid)+' '+v.pc+'%'});
+  const items=PLAN[id][t]||[],done=(k.plan||{})[t]||{};
+  const plan=items.filter(x=>!x.startsWith('note:')).map(x=>(done[x]?'[x] ':'[ ] ')+pLabel(x,g));
+  const e=nextExam(id);
+  return [`${K.name} – ${wd(t)} ${dd(t)}`,
+    hs.length?`Làm ${hs.length} bài, ${q} câu, đúng ${r} câu (${q?Math.round(r/q*100):0}%)`:'Hôm nay chưa làm bài nào',
+    sub.length?'Môn đã học: '+sub.join(', '):'',
+    rd.length?'Bài đọc: '+rd.join('; '):'',
+    plan.length?'Kế hoạch hôm nay: '+plan.join(', '):'',
+    `Sao: ${k.stars} · Heo đất: ${vnd(k.piggy)}`,
+    e?examLine(id):''].filter(Boolean).join('\n');
+}
+async function sendReport(id){
+  const txt=report(id),m=$('#modal');
+  try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  m.hidden=false;m.innerHTML=`<div class="mb"><h2 style="font-size:24px">Kết quả gửi mẹ</h2><p class="small">${ok?'Đã sao chép. Con mở Zalo, dán vào tin nhắn gửi mẹ nhé.':'Con chụp màn hình này gửi mẹ nhé.'}</p><pre style="white-space:pre-wrap;font:15px/1.5 Nunito,sans-serif;background:var(--card);padding:12px;border-radius:12px">${esc(txt)}</pre><div class="row" style="justify-content:flex-end"><button class="btn p" data-a="mclose">Xong</button></div></div>`;
+}
 function todayCard(id){
   const g=KIDS[id].grade,t=today(),items=PLAN[id][t],k=st.kids[id],done=(k.plan||{})[t]||{},ex=examsOn(id,t);
   const e=nextExam(id);
-  let h=`<div class="panel" style="margin-top:16px;border:3px solid var(--sun)"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Hôm nay ôn gì? <span class="small">${wd(t)} ${dd(t)}</span></h3><button class="btn" data-a="plan">Xem cả lịch</button></div>`;
+  let h=`<div class="panel" style="margin-top:16px;border:3px solid var(--sun)"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Hôm nay ôn gì? <span class="small">${wd(t)} ${dd(t)}</span></h3><span class="row"><button class="btn k" data-a="rep">Gửi kết quả cho mẹ</button><button class="btn" data-a="plan">Xem cả lịch</button></span></div>`;
   if(ex.length)h+=`<p style="margin:10px 0 0;font-weight:800;color:var(--no)">Hôm nay có thi: ${ex.map(x=>esc(x[2])+' ('+esc(x[3])+')').join(', ')}</p>`;
   else if(e)h+=`<p style="margin:10px 0 0;font-weight:800">${esc(examLine(id))} (${dd(e[0])})</p>`;
   if(items&&items.length)h+=`<div class="pick" style="margin-top:12px">${items.map(x=>x.startsWith('note:')?`<span class="small" style="flex-basis:100%">• ${esc(x.slice(5))}</span>`:`<button class="${done[x]?'on':''}" data-a="pgo" data-p="${x}">${done[x]?'✓ ':''}${esc(pLabel(x,g))}</button>`).join('')}</div>`;
@@ -622,7 +645,7 @@ function finishQuiz(){
   ui=Object.assign({},ui,{view:'done',sum:{right,n,bonus,nw:nw.map(b=>b[0])}});render();
   speak(right===n?'Tuyệt vời! Con đúng hết rồi!':right>=n*.7?'Giỏi lắm!':'Cố gắng thêm chút nữa nhé!','vi');
 }
-function vDone(){const s=ui.sum,k=st.kids[ui.kid];return `<div class="qwrap"><div class="panel center"><div class="big1">${s.right}/${s.n}</div><h2 style="font-size:32px;margin:8px 0">${s.right===s.n?'Tuyệt đối!':s.right>=s.n*.7?'Giỏi lắm!':'Cố lên nhé!'}</h2><p style="font-weight:800;font-size:20px">${STAR} +${s.right+s.bonus} sao ${s.bonus?'(thưởng đúng hết +3)':''} · Đang có ${k.stars} sao</p>${s.nw.length?`<h3>Huy hiệu mới</h3><div class="row" style="justify-content:center">${s.nw.map(id=>{const b=BADGES.find(x=>x[0]===id);return `<div class="bd">${medal(b,true,64)}<b>${esc(b[1])}</b></div>`}).join('')}</div>`:''}<div class="row" style="justify-content:center;margin-top:18px"><button class="btn p" data-a="start" data-s="${esc(ui.subj)}">Làm bài nữa</button><button class="btn" data-a="kid" data-k="${ui.kid}">Về góc học</button><button class="btn k" data-a="shop">Đổi sao bỏ heo</button></div></div></div>`}
+function vDone(){const s=ui.sum,k=st.kids[ui.kid];return `<div class="qwrap"><div class="panel center"><div class="big1">${s.right}/${s.n}</div><h2 style="font-size:32px;margin:8px 0">${s.right===s.n?'Tuyệt đối!':s.right>=s.n*.7?'Giỏi lắm!':'Cố lên nhé!'}</h2><p style="font-weight:800;font-size:20px">${STAR} +${s.right+s.bonus} sao ${s.bonus?'(thưởng đúng hết +3)':''} · Đang có ${k.stars} sao</p>${s.nw.length?`<h3>Huy hiệu mới</h3><div class="row" style="justify-content:center">${s.nw.map(id=>{const b=BADGES.find(x=>x[0]===id);return `<div class="bd">${medal(b,true,64)}<b>${esc(b[1])}</b></div>`}).join('')}</div>`:''}<div class="row" style="justify-content:center;margin-top:18px"><button class="btn p" data-a="start" data-s="${esc(ui.subj)}">Làm bài nữa</button><button class="btn" data-a="kid" data-k="${ui.kid}">Về góc học</button><button class="btn k" data-a="shop">Đổi sao bỏ heo</button><button class="btn y" data-a="rep">Gửi kết quả cho mẹ</button></div></div></div>`}
 
 /* ---------- Luyện đọc ---------- */
 const words=s=>s.split(/(\s+)/);
@@ -783,6 +806,7 @@ document.addEventListener('click',e=>{
   else if(a==='skip')answer(false,{skip:true});
   else if(a==='readList')go('readList');
   else if(a==='plan')go('plan');
+  else if(a==='rep'&&ui.kid)sendReport(ui.kid);
   else if(a==='pgo'){const x=d.p;if(x==='readvi'||x==='readen')go('readList');else if(loaded)startQuiz(x)}
   else if(a==='read'){ui.seen={};ui.rres=null;ui.rtext='';go('read',{rid:d.r})}
   else if(a==='rsay')speak(curR().p[+d.i],curR().lang||'en');
