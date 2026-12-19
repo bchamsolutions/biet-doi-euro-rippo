@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Biệt đội Euro Rippo</title>
-<meta name="claude:search" content="Ứng dụng học tập gia đình mang tên Biệt đội,  cho hai bé lớp 1 và lớp 5: tiếng Anh theo chủ đề, Toán, Tiếng Việt, Khoa học, Tự nhiên và Xã hội, Lịch sử và Địa lý. Bé trả lời câu hỏi trắc nghiệm, nghe phát âm, luyện nói, tích sao, nhận huy hiệu, thi đua chị em và đổi sao lấy tiền bỏ heo đất. Có góc phụ huynh xem tiến độ và duyệt đổi thưởng. Giống một app học kiểu flashcard và quiz cho trẻ em.">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2448d8"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Biệt đội">
+<title>Biệt đội nhà Choa</title>
+<meta name="claude:search" content="Ứng dụng học tập gia đình mang tên Biệt đội nhà Choa, cho các bé lớp 1 và lớp 5: tiếng Anh theo chủ đề, Toán, Tiếng Việt, Khoa học, Tự nhiên và Xã hội, Lịch sử và Địa lý. Bé trả lời câu hỏi trắc nghiệm, nghe phát âm, luyện nói, tích sao, nhận huy hiệu, thi đua chị em và đổi sao lấy tiền bỏ heo đất. Có góc phụ huynh xem tiến độ và duyệt đổi thưởng. Giống một app học kiểu flashcard và quiz cho trẻ em.">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2448d8"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Nhà Choa">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -108,7 +108,7 @@ label.f input{font-size:16px;padding:10px 12px;border-radius:12px;border:2px sol
 .small{font-size:14px;color:var(--mute)}
 @media(max-width:640px){.kids,.wide,.two{grid-template-columns:minmax(0,1fr)}.kid{min-height:230px}.kid svg.av{width:42%;opacity:.95}.kid h2{font-size:38px}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}.hero svg{width:90px}.pigbox{grid-template-columns:minmax(0,1fr)}.pigbox svg{width:110px}.opt.big{font-size:44px;min-height:96px}.hb{grid-template-columns:7em minmax(0,1fr) 5em}}
 </style></head><body>
-<header class="top"><div class="in"><button class="back" id="back" hidden>← Quay lại</button><h1 id="ttl">Biệt đội Euro Rippo</h1><span id="hchip"></span></div></header>
+<header class="top"><div class="in"><button class="back" id="back" hidden>← Quay lại</button><h1 id="ttl">Biệt đội nhà Choa</h1><span id="hchip"></span></div></header>
 <main id="app"><p>Đang mở lớp học…</p></main>
 <div id="modal" hidden></div>
 <script src="hw.js"></script>
@@ -685,7 +685,7 @@ function drawNote(){const n=$('#note');if(n){n.textContent=warn;n.hidden=!warn}}
 function header(){
   const v=ui.view,kid=ui.kid&&KIDS[ui.kid];
   $('#back').hidden=v==='home';
-  $('#ttl').textContent={home:'Biệt đội Euro Rippo',kid:kid?'Góc học của '+kid.name:'',quiz:kid?kid.name+' đang học':'',done:'Hoàn thành bài',shop:'Heo đất của '+(kid?kid.name:''),badges:'Huy hiệu của '+(kid?kid.name:''),mom:'Góc của mẹ',hw:'Bài cô giao · '+(kid?kid.name:''),plan:'Lịch ôn thi · '+(kid?kid.name:''),readList:'Luyện đọc · '+(kid?kid.name:''),read:'Luyện đọc · '+(kid?kid.name:''),raceSetup:'Thi đua biệt đội',race:'Thi đua biệt đội',raceDone:'Kết quả thi đua'}[v]||'Biệt đội Euro Rippo';
+  $('#ttl').textContent={home:'Biệt đội nhà Choa',kid:kid?'Góc học của '+kid.name:'',quiz:kid?kid.name+' đang học':'',done:'Hoàn thành bài',shop:'Heo đất của '+(kid?kid.name:''),badges:'Huy hiệu của '+(kid?kid.name:''),mom:'Góc của mẹ',hw:'Bài cô giao · '+(kid?kid.name:''),plan:'Lịch ôn thi · '+(kid?kid.name:''),readList:'Luyện đọc · '+(kid?kid.name:''),read:'Luyện đọc · '+(kid?kid.name:''),raceSetup:'Thi đua biệt đội',race:'Thi đua biệt đội',raceDone:'Kết quả thi đua'}[v]||'Biệt đội nhà Choa';
   $('#hchip').innerHTML=kid&&['kid','quiz','done','shop','badges','readList','read'].includes(v)?`<span class="chip">${STAR} ${st.kids[ui.kid].stars}</span>`:'';
 }
 function render(){
@@ -935,7 +935,7 @@ document.addEventListener('click',e=>{
   else if(a==='rs'){const v=$('#bkIn').value.trim(),m=$('#bkMsg');let d2=null;try{if(!v.startsWith('BDER1:'))throw 0;d2=JSON.parse(decodeURIComponent(escape(atob(v.slice(6)))))}catch(e){m.textContent='Mã không đúng, mẹ kiểm tra lại nhé.';return}confirmBox('Khôi phục sẽ thay toàn bộ sao, heo đất, tiến độ hiện tại bằng dữ liệu trong mã. Tiếp tục?',()=>{for(const i of IDS)st.kids[i]=fix(d2.kids&&d2.kids[i]);Object.assign(st.cfg,d2.cfg||{});st.red=d2.red||{};IDS.forEach(i=>save('kids/'+i));save('config/main');for(const id in st.red)save('redeem/'+id);render()})}
   else if(a==='setlock')askLock(d.k,true);
   else if(a==='famSync'){FS.pull()}
-  else if(a==='famShare'){const L=FS.link(),m=$('#famMsg');const cp=()=>{try{navigator.clipboard.writeText(L).then(()=>{m.textContent='Đã sao chép link.'},()=>{m.textContent=L})}catch(e){m.textContent=L}};if(navigator.share)navigator.share({title:'Biệt đội Euro Rippo',url:L}).catch(cp);else cp()}
+  else if(a==='famShare'){const L=FS.link(),m=$('#famMsg');const cp=()=>{try{navigator.clipboard.writeText(L).then(()=>{m.textContent='Đã sao chép link.'},()=>{m.textContent=L})}catch(e){m.textContent=L}};if(navigator.share)navigator.share({title:'Biệt đội nhà Choa',url:L}).catch(cp);else cp()}
   else if(a==='unlock'){const L=Object.assign({},st.cfg.lock);delete L[d.k];st.cfg.lock=L;save('config/main');render()}
   else if(a==='home')go('home');
   else if(a==='start'){if(!loaded)return;startQuiz(d.s)}
