@@ -982,9 +982,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden
 /* ---------- Khởi động ---------- */
 function start(d){
   if(d&&d.ui&&d.ui.view&&!['mom'].includes(d.ui.view)&&!(d.ui.kid&&d.ui.view!=='home'&&['race','raceSetup','raceDone'].indexOf(d.ui.view)<0))ui=d.ui;
-  addEventListener('hashchange',()=>{if(/[#&]g=[A-Za-z0-9]{24,}/.test(location.hash)&&MODE!=='fs'){FS.fam();location.reload()}});
+  addEventListener('hashchange',()=>{if(/[#&]g=[A-Za-z0-9]{24,}/.test(location.hash)&&MODE!=='fs'){FS.fam();location.reload()}else if(/[#&]k=[a-z]+/.test(location.hash))location.reload()});
   window.BD={st,FS,save,tv1Items,tv1L,rhyme,genTV1,tv1Lessons,get warn(){return warn},get mode(){return MODE}};
+  {const km=location.hash.match(/[#&]k=([a-z]+)/);if(km){try{if(KIDS[km[1]])localStorage.setItem('bder_me',km[1]);else localStorage.removeItem('bder_me')}catch(e){}}}
   render();initData();
+  {let me=null;try{me=localStorage.getItem('bder_me')}catch(e){}if(me&&KIDS[me]){const go1=()=>{if(loaded){if(ui.view==='home')enterKid(me)}else setTimeout(go1,300)};go1()}}
   if(!window.claude){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR)DICT=webRec(SR),onDict()}
   if(window.claude){
     window.claude.use('dictation').then(x=>{if(x){DICT=x;onDict()}}).catch(()=>{});
