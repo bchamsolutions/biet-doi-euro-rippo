@@ -129,7 +129,7 @@ const today=()=>dkey(new Date());
 
 /* ---------- Gia đình & môn học ---------- */
 const KIDS={euro:{name:'Euro',grade:5,col:'#e8336f'},rippo:{name:'Rippo',grade:1,col:'#2448d8'}};
-const FOCUS={5:'Unit 9: Our outdoor activities',1:'Unit 7: In the garden'};
+const FOCUS={5:'Unit 9: Our outdoor activities',1:'Unit 8: In the park'};
 const SUBJ={en:{n:'Tiếng Anh',ic:'ABC',c:'#2448d8'},ma:{n:'Toán',ic:'1+2',c:'#f07b12'},vi:{n:'Tiếng Việt',ic:'Aa',c:'#d6336c'},sc:{n:'Khoa học',n1:'Tự nhiên & Xã hội',ic:'leaf',c:'#14935a'},hg:{n:'Lịch sử & Địa lý',ic:'globe',c:'#7048e8'},ti:{n:'Tin học',ic:'</>',c:'#0b7285'},cn:{n:'Công nghệ',ic:'gear',c:'#5c6b7a'}};
 const subjFor=g=>g===1?['en','ma','vi','sc']:['en','ma','vi','sc','hg','ti','cn'];
 const sName=(s,g)=>(g===1&&SUBJ[s].n1)||SUBJ[s].n;
@@ -138,6 +138,7 @@ const sName=(s,g)=>(g===1&&SUBJ[s].n1)||SUBJ[s].n;
 const bank=t=>t.trim().split('\n').map(l=>l.trim().split('|'));
 
 const EN1=Object.fromEntries(Object.entries({
+'Unit 8: In the park':'head,🙂,cái đầu;hair,💇,tóc;hand,✋,bàn tay;horse,🐴,con ngựa;park,🏞️,công viên',
 'Unit 7: In the garden':'garden,🏡,khu vườn;gate,GATE,cái cổng;girl,👧,bạn gái;goat,🐐,con dê',
 'Đồ dùng học tập':'book,📖,quyển sách;bag,🎒,cặp sách;pen,🖊️,bút mực;pencil,✏️,bút chì;ruler,📏,thước kẻ;crayon,🖍️,bút sáp màu;chair,🪑,cái ghế;scissors,✂️,cái kéo',
 'Con vật':'cat,🐱,con mèo;dog,🐶,con chó;duck,🦆,con vịt;fish,🐟,con cá;bird,🐦,con chim;horse,🐴,con ngựa;monkey,🐵,con khỉ;goat,🐐,con dê;cow,🐮,con bò;pig,🐷,con lợn;rabbit,🐰,con thỏ;elephant,🐘,con voi',
@@ -311,6 +312,7 @@ const READ={5:[
 {id:'v1a',lang:'vi',t:'Bé đi chợ',p:['Mẹ dẫn bé đi chợ.','Chợ có rau, có cá, có cam.','Mẹ mua cho bé quả na.','Bé cảm ơn mẹ.'],g:{}},
 {id:'v1b',lang:'vi',t:'Chú gà trống',p:['Sáng sớm, chú gà trống gáy vang.','Ò ó o, cả nhà dậy đi!','Bé ra sân tập thể dục.','Ông mặt trời đỏ rực.'],g:{}},
 {id:'v1c',lang:'vi',t:'Vườn nhà bà',p:['Nhà bà có vườn cây.','Trong vườn có cây ổi, cây khế.','Hè về, bé về thăm bà.','Bé hái ổi cho bà.'],g:{}},
+{id:'u8',t:'Unit 8: In the park',p:['This is a park.','I see a horse.','Touch your head.','Touch your hair.','Touch your hand.'],g:{park:'công viên',horse:'con ngựa',touch:'chạm vào',your:'của bạn',head:'cái đầu',hair:'tóc',hand:'bàn tay',see:'nhìn thấy'}},
 {id:'u7',t:'Unit 7: In the garden',p:['This is a garden.','I see a gate.','I see a girl.','I see a goat.','The goat is in the garden.'],g:{garden:'khu vườn',gate:'cái cổng',girl:'bạn gái',goat:'con dê',see:'nhìn thấy'}},
 {id:'pet',t:'My pets',p:['I have a cat.','I have a dog.','The cat is black.','The dog is brown.','I love my pets.'],g:{cat:'con mèo',dog:'con chó',black:'màu đen',brown:'màu nâu',love:'yêu',pets:'thú cưng'}},
 {id:'fd',t:'I like fruit',p:['I like apples.','I like bananas.','I like mangoes.','Yummy, yummy!'],g:{like:'thích',apples:'quả táo',bananas:'quả chuối',mangoes:'quả xoài',yummy:'ngon quá'}}]};
