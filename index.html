@@ -518,12 +518,13 @@ let DB=null,MODE='wait',loaded=false,warn='';
 const tm={},busy={},again={};
 const pathData=p=>p==='config/main'?st.cfg:p.startsWith('kids/')?st.kids[p.slice(5)]:st.red[p.slice(7)];
 function saveLocal(){try{localStorage.setItem('lhnm',JSON.stringify(st))}catch(e){}}
-function save(p){if(MODE==='local'){saveLocal();return}if(MODE!=='db')return;clearTimeout(tm[p]);tm[p]=setTimeout(()=>{tm[p]=0;flush(p)},500)}
+function save(p){if(MODE==='fs'){saveLocal();FS.mark(p);return}if(MODE==='local'){saveLocal();return}if(MODE!=='db')return;clearTimeout(tm[p]);tm[p]=setTimeout(()=>{tm[p]=0;flush(p)},500)}
 async function flush(p){if(busy[p]){again[p]=1;return}busy[p]=1;try{await DB.doc(p).set(JSON.parse(JSON.stringify(pathData(p))))}catch(e){warn=e&&e.code==='quota_exceeded'?'Bộ nhớ dữ liệu đã đầy, chưa lưu được.':'Chưa lưu được lên máy chủ, sẽ thử lại ở lần lưu sau.';drawNote()}busy[p]=0;if(again[p]){again[p]=0;flush(p)}}
 const fix=o=>Object.assign(blank(),o||{});
 function quiet(){return ['home','kid','shop','mom','badges'].includes(ui.view)}
 async function initData(){
   const tmr=setTimeout(()=>{if(!loaded){loaded=true;if(MODE!=='db'){MODE='local';loadLocal()}else warn='Dữ liệu chưa tải xong, số liệu có thể chưa mới nhất.';render()}},10000);
+  if(!window.claude&&FS.fam()){clearTimeout(tmr);MODE='fs';loadLocal();warn='';loaded=true;render();FS.start();return}
   try{DB=window.claude&&await window.claude.use('db')}catch(e){DB=null}
   if(!DB){clearTimeout(tmr);MODE='local';loadLocal();loaded=true;render();return}
   MODE='db';const got=new Set(),need=4;
@@ -533,6 +534,74 @@ async function initData(){
   DB.collection('redeem').onSnapshot(qs=>{const r={};qs.docs.forEach(d=>{if(d.exists)r[d.id]=JSON.parse(JSON.stringify(d.data()))});for(const id in st.red)if(tm['redeem/'+id]||busy['redeem/'+id])r[id]=st.red[id];st.red=r;if(!qs.metadata.fromCache)done('red')},()=>done('red'));
 }
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem('lhnm')||'null');if(d){st.kids.euro=fix(d.kids&&d.kids.euro);st.kids.rippo=fix(d.kids&&d.kids.rippo);Object.assign(st.cfg,d.cfg||{});st.red=d.red||{}}}catch(e){}warn='Đang lưu trên trình duyệt của máy này (chưa đồng bộ sang máy khác).'}
+
+/* ---------- Đồng bộ gia đình (Firebase Firestore) ---------- */
+const FS=(()=>{
+  const KEY='AIzaSyA1GG83G15dU1aIs5xSk0aF2FRJVZddJaQ',BASE='https://firestore.googleapis.com/v1/projects/biet-doi/databases/(default)/documents/';
+  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+  let F=null,dirty={},timer=0,pulling=false,last=0,fail=false;
+  try{dirty=JSON.parse(ls('bder_dirty')||'{}')}catch(e){}
+  function fam(){
+    const m=location.hash.match(/[#&]g=([A-Za-z0-9]{24,64})/);
+    if(m){ls('bder_fam',m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+    F=ls('bder_fam');return F&&/^[A-Za-z0-9]{24,64}$/.test(F)?F:(F=null);
+  }
+  const url=x=>BASE+'fam/'+F+'/d'+(x||'');
+  const idOf=p=>p.replace(/\//g,'.'),pathOf=i=>i.replace(/\./g,'/');
+  const keepDirty=()=>ls('bder_dirty',JSON.stringify(dirty));
+  function mark(p){dirty[p]=1;keepDirty();clearTimeout(timer);timer=setTimeout(push,800)}
+  function status(ok){fail=!ok;if(ok)last=Date.now();warn=ok?'':'Đang mất mạng: vẫn học bình thường, có mạng app sẽ tự gửi điểm cho mẹ.';drawNote();const e=$('#fsSt');if(e)e.innerHTML=fsLine()}
+  async function push(){
+    for(const p of Object.keys(dirty)){
+      const d=pathData(p);if(d===undefined){delete dirty[p];continue}
+      try{
+        const r=await fetch(url('/'+idOf(p))+'?key='+KEY,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{j:{stringValue:JSON.stringify(d)},t:{integerValue:String(Date.now())}}})});
+        if(!r.ok)throw r.status;
+        if(JSON.stringify(pathData(p))===JSON.stringify(d))delete dirty[p];
+      }catch(e){keepDirty();status(false);return}
+    }
+    keepDirty();status(true);
+  }
+  function apply(p,v){
+    if(p.startsWith('kids/')){const id=p.slice(5);if(st.kids[id])st.kids[id]=fix(v)}
+    else if(p==='config/main')st.cfg=Object.assign({pin:'1234',rs:20,rv:5000,goal:10},v);
+    else if(p.startsWith('redeem/'))st.red[p.slice(7)]=v;
+  }
+  async function pull(){
+    if(pulling||!F)return;pulling=true;
+    try{
+      const got={};let tok='';
+      do{const r=await fetch(url()+'?pageSize=300&key='+KEY+(tok?'&pageToken='+encodeURIComponent(tok):''));if(!r.ok)throw r.status;const j=await r.json();
+        for(const d of j.documents||[]){try{got[pathOf(d.name.split('/').pop())]=JSON.parse(d.fields.j.stringValue)}catch(e){}}
+        tok=j.nextPageToken||''}while(tok);
+      const first=!ls('bder_synced');
+      const before=JSON.stringify(st);
+      for(const p in got){
+        if(dirty[p])continue;
+        if(first&&p.startsWith('kids/')){const id=p.slice(5),L=st.kids[id];if(L&&(L.earned||0)>(got[p].earned||0)){dirty[p]=1;continue}}
+        if(first&&p==='config/main'){const v=Object.assign({},st.cfg,got[p],{lock:Object.assign({},st.cfg.lock,got[p].lock)});if(JSON.stringify(v)!==JSON.stringify(got[p]))dirty[p]=1;apply(p,v);continue}
+        apply(p,got[p]);
+      }
+      if(first){for(const p of ['kids/euro','kids/rippo','config/main'].concat(Object.keys(st.red).map(i=>'redeem/'+i)))if(!(p in got))dirty[p]=1;ls('bder_synced','1')}
+      keepDirty();saveLocal();
+      if(JSON.stringify(st)!==before&&quiet())render();
+      status(true);
+      if(Object.keys(dirty).length)push();
+    }catch(e){status(false)}
+    pulling=false;
+  }
+  function start(){
+    pull();
+    setInterval(()=>{if(!document.hidden)pull()},20000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+    addEventListener('online',()=>{pull()});
+  }
+  const link=()=>location.origin+location.pathname+'#g='+F;
+  const info=()=>({on:!!F,last,fail,pend:Object.keys(dirty).length});
+  return {fam,mark,start,pull,link,info};
+})();
+function fsLine(){const i=FS.info();if(!i.on)return 'Máy này chưa kết nối gia đình: điểm chỉ lưu trên máy này.';if(i.fail)return '⚠️ Chưa kết nối được máy chủ. '+(i.pend?i.pend+' mục đang chờ gửi.':'');return i.last?'✅ Đã đồng bộ lúc '+new Date(i.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+(i.pend?' · đang gửi '+i.pend+' mục':''):'Đang đồng bộ…'}
+function fsPanel(){const i=FS.info();return `<div class="panel"><h3 style="margin-top:0">Đồng bộ gia đình</h3><p class="small" id="fsSt" style="margin-top:0">${fsLine()}</p>${i.on?`<p class="small">Mở link gia đình trên máy khác (máy của mẹ, máy của con) để cùng xem một bảng điểm. Chỉ gửi cho người trong nhà.</p><div class="row"><button class="btn p" data-a="famShare">Gửi link gia đình</button><button class="btn" data-a="famSync">Đồng bộ ngay</button><span id="famMsg" class="small"></span></div>`:''}</div>`}
 
 /* ---------- Âm thanh ---------- */
 function speak(text,lang){
@@ -716,6 +785,7 @@ function vMom(){
   const c=st.cfg;
   return `<div class="panel"><h3 style="margin-top:0">Chờ mẹ duyệt (${pend.length})</h3>${pend.length?`<ul class="l">${pend.map(([id,r])=>`<li><span><strong>${esc(KIDS[r.kid]?.name||'')}</strong> đổi ${r.stars} sao → <strong>${vnd(r.vnd)}</strong> · ${new Date(r.at).toLocaleString('vi-VN')}</span><span class="row"><button class="btn p" data-a="ok" data-r="${esc(id)}">Đã bỏ heo</button><button class="btn" data-a="no" data-r="${esc(id)}">Từ chối, trả sao</button></span></li>`).join('')}</ul>`:'<p class="small">Không có yêu cầu nào.</p>'}</div>
   <div class="two">${['euro','rippo'].map(momKid).join('')}</div>
+  ${fsPanel()}
   ${lockPanel()}
   <div class="panel"><h3 style="margin-top:0">Sao lưu / Khôi phục</h3><p class="small" style="margin-top:0">Sao lưu: bấm Sao chép rồi dán mã vào Zalo hoặc ghi chú của mẹ. Khi đổi máy hoặc lỡ mất dữ liệu, dán mã vào ô dưới rồi bấm Khôi phục.</p><div class="row"><button class="btn p" data-a="bk">Sao chép mã sao lưu</button><span id="bkMsg" class="small"></span></div><textarea id="bkIn" class="t" rows="3" placeholder="Dán mã sao lưu vào đây" style="font-size:14px"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-a="rs">Khôi phục từ mã</button></div></div>
   <div class="panel"><h3 style="margin-top:0">Cài đặt</h3><div class="kv" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
@@ -796,6 +866,8 @@ document.addEventListener('click',e=>{
   else if(a==='bk'){const code='BDER1:'+btoa(unescape(encodeURIComponent(JSON.stringify({kids:st.kids,cfg:st.cfg,red:st.red}))));const m=$('#bkMsg');const show=()=>{$('#bkIn').value=code;m.textContent='Mã đã hiện ở ô dưới, mẹ chọn hết rồi sao chép nhé.'};try{navigator.clipboard.writeText(code).then(()=>{m.textContent='Đã sao chép mã ('+Math.round(code.length/1024)+' KB). Mẹ dán vào Zalo hoặc ghi chú để giữ.'},show)}catch(e){show()}}
   else if(a==='rs'){const v=$('#bkIn').value.trim(),m=$('#bkMsg');let d2=null;try{if(!v.startsWith('BDER1:'))throw 0;d2=JSON.parse(decodeURIComponent(escape(atob(v.slice(6)))))}catch(e){m.textContent='Mã không đúng, mẹ kiểm tra lại nhé.';return}confirmBox('Khôi phục sẽ thay toàn bộ sao, heo đất, tiến độ hiện tại bằng dữ liệu trong mã. Tiếp tục?',()=>{st.kids.euro=fix(d2.kids&&d2.kids.euro);st.kids.rippo=fix(d2.kids&&d2.kids.rippo);Object.assign(st.cfg,d2.cfg||{});st.red=d2.red||{};save('kids/euro');save('kids/rippo');save('config/main');for(const id in st.red)save('redeem/'+id);render()})}
   else if(a==='setlock')askLock(d.k,true);
+  else if(a==='famSync'){FS.pull()}
+  else if(a==='famShare'){const L=FS.link(),m=$('#famMsg');const cp=()=>{try{navigator.clipboard.writeText(L).then(()=>{m.textContent='Đã sao chép link.'},()=>{m.textContent=L})}catch(e){m.textContent=L}};if(navigator.share)navigator.share({title:'Biệt đội Euro Rippo',url:L}).catch(cp);else cp()}
   else if(a==='unlock'){const L=Object.assign({},st.cfg.lock);delete L[d.k];st.cfg.lock=L;save('config/main');render()}
   else if(a==='home')go('home');
   else if(a==='start'){if(!loaded)return;startQuiz(d.s)}
@@ -838,6 +910,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden
 /* ---------- Khởi động ---------- */
 function start(d){
   if(d&&d.ui&&d.ui.view&&!['mom'].includes(d.ui.view)&&!(d.ui.kid&&d.ui.view!=='home'&&['race','raceSetup','raceDone'].indexOf(d.ui.view)<0))ui=d.ui;
+  addEventListener('hashchange',()=>{if(/[#&]g=[A-Za-z0-9]{24,}/.test(location.hash)&&MODE!=='fs'){FS.fam();location.reload()}});
+  window.BD={st,FS,save,get warn(){return warn},get mode(){return MODE}};
   render();initData();
   if(!window.claude){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR)DICT=webRec(SR),onDict()}
   if(window.claude){
