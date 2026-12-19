@@ -110,6 +110,7 @@ label.f input{font-size:16px;padding:10px 12px;border-radius:12px;border:2px sol
 </style></head><body>
 <header class="top"><div class="in"><button class="back" id="back" hidden>← Quay lại</button><h1 id="ttl">Biệt đội nhà Choa</h1><span id="hchip"></span></div></header>
 <main id="app"><p>Đang mở lớp học…</p></main>
+<script>window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&a.innerHTML.indexOf('Đang mở lớp học')>-1&&!/panel/.test(a.innerHTML))a.innerHTML='<p style="padding:16px">Máy này chưa mở được app. Mẹ chụp màn hình này gửi Claude nhé.<br><small>'+String(m).replace(/</g,'&lt;')+' · dòng '+l+' · '+navigator.userAgent.replace(/</g,'')+'</small></p>'};setTimeout(function(){var a=document.getElementById('app');if(a&&a.innerHTML.indexOf('<p>Đang mở lớp học')===0)a.innerHTML+='<p style="padding:0 16px"><small>Vẫn chưa mở được. Mẹ chụp màn hình này gửi Claude nhé.<br>'+navigator.userAgent.replace(/</g,'')+'</small></p>'},12000)</script>
 <div id="modal" hidden></div>
 <script src="hw.js"></script>
 <script src="hw-de4.js"></script>
@@ -696,7 +697,7 @@ function render(){
   h+=({hw:vHw,plan:vPlan,readList:vReadList,read:vRead,home:vHome,kid:vKid,quiz:vQuiz,done:vDone,shop:vShop,badges:vBadges,mom:vMom,raceSetup:vRaceSetup,race:vRace,raceDone:vRaceDone}[ui.view]||vHome)();
   app.innerHTML=h;
   if(ui.view==='read')drawReadMic();
-  const inp=$('#ans');if(inp&&!ui.q?.done&&curQ()?.type!=='speak')inp.focus();
+  const inp=$('#ans');if(inp&&!(ui.q&&ui.q.done)&&(curQ()||{}).type!=='speak')inp.focus();
 }
 
 /* ---------- Màn hình chính ---------- */
@@ -851,7 +852,7 @@ function pinKey(v){if(v==='×'){$('#modal').hidden=true;return}if(v==='⌫')pinB
 function vMom(){
   const pend=Object.entries(st.red).filter(([,r])=>r.status==='pending').sort((a,b)=>a[1].at-b[1].at);
   const c=st.cfg;
-  return `<div class="panel"><h3 style="margin-top:0">Chờ mẹ duyệt (${pend.length})</h3>${pend.length?`<ul class="l">${pend.map(([id,r])=>`<li><span><strong>${esc(KIDS[r.kid]?.name||'')}</strong> đổi ${r.stars} sao → <strong>${vnd(r.vnd)}</strong> · ${new Date(r.at).toLocaleString('vi-VN')}</span><span class="row"><button class="btn p" data-a="ok" data-r="${esc(id)}">Đã bỏ heo</button><button class="btn" data-a="no" data-r="${esc(id)}">Từ chối, trả sao</button></span></li>`).join('')}</ul>`:'<p class="small">Không có yêu cầu nào.</p>'}</div>
+  return `<div class="panel"><h3 style="margin-top:0">Chờ mẹ duyệt (${pend.length})</h3>${pend.length?`<ul class="l">${pend.map(([id,r])=>`<li><span><strong>${esc((KIDS[r.kid]||{}).name||'')}</strong> đổi ${r.stars} sao → <strong>${vnd(r.vnd)}</strong> · ${new Date(r.at).toLocaleString('vi-VN')}</span><span class="row"><button class="btn p" data-a="ok" data-r="${esc(id)}">Đã bỏ heo</button><button class="btn" data-a="no" data-r="${esc(id)}">Từ chối, trả sao</button></span></li>`).join('')}</ul>`:'<p class="small">Không có yêu cầu nào.</p>'}</div>
   <div class="two">${IDS.map(momKid).join('')}</div>
   ${fsPanel()}
   ${lockPanel()}
