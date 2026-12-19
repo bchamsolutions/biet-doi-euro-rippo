@@ -114,6 +114,7 @@ label.f input{font-size:16px;padding:10px 12px;border-radius:12px;border:2px sol
 <script src="hw.js"></script>
 <script src="hw-de4.js"></script>
 <script src="tv1.js"></script>
+<script src="hw-en1.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -363,7 +364,7 @@ function hwPool(h){if(h.sets)return h.sets.flatMap((S,si)=>S.qs.map((x,qi)=>Obje
   else out.push(Object.assign({key:''+i},x))});return out}
 function hwProg(kid,h){const m=((st.kids[kid].hw||{})[h.id])||{},n=hwPool(h).length;return [Object.values(m).filter(v=>v===1).length,n]}
 function hwSetsDone(kid,h){const m=((st.kids[kid].hw||{})[h.id])||{};return h.sets.map((S,si)=>S.qs.filter((_,qi)=>(si+'.'+qi) in m).length)}
-function hwQ(h,x,id){if(x.self)return {type:'self',s:h.s,t:x.t||h.tag,q:x.q,a:x.a,lang:'vi',say:'',pass:x.pass||'',hw:{id,key:x.key}};const en=h.s==='en'&&!x.noSay;return mc({s:h.s,t:x.t||h.tag,q:x.q,ok:x.ok,bad:x.bad,ex:x.ex||'',lang:en?'en':'vi',say:x.noSay||h.sets?'':x.q,pass:x.pass||(x.p&&h.passages?h.passages[x.p]:''),hw:{id,key:x.key}})}
+function hwQ(h,x,id){if(x.self)return {type:'self',s:h.s,t:x.t||h.tag,q:x.q,a:x.a,lang:'vi',say:'',pass:x.pass||'',hw:{id,key:x.key}};const en=h.s==='en'&&(!x.noSay||x.say);return mc({s:h.s,t:x.t||h.tag,q:x.q,ok:x.ok,bad:x.bad,ex:x.ex||'',lang:en?'en':'vi',say:x.say||(x.noSay||h.sets?'':x.q),pass:x.pass||(x.p&&h.passages?h.passages[x.p]:''),hw:{id,key:x.key}})}
 function hwSet(kid,id,n,si){const h=hwOf(id);if(!h)return [];if(h.sets){if(si==null){const d=hwSetsDone(kid,h);let best=0;d.forEach((v,i)=>{const r=v/h.sets[i].qs.length,rb=d[best]/h.sets[best].qs.length;if(r<rb)best=i});si=best}si=+si;ui.setName=h.sets[si]?h.sets[si].n:'';return hwPool(h).filter(x=>x.si===si).map(x=>hwQ(h,x,id))}
   const m=((st.kids[kid].hw||{})[id])||{};const pool=hwPool(h);const a=shuf(pool.filter(x=>m[x.key]!==1)),b=shuf(pool.filter(x=>m[x.key]===1));
   return a.concat(b).slice(0,n).map(x=>hwQ(h,x,id))}
@@ -393,8 +394,8 @@ const PLAN={euro:{
 '2026-12-31':['readvi']},
 rippo:{
 '2026-12-19':['tv1:71','tv1:72','readvi','ma','note:Bài cô giao cuối tuần: đọc lại bài 71–75 trong sách Tiếng Việt cho mẹ nghe','note:Làm đề cương Toán và Tiếng Việt cô giao (trên giấy)','note:Mẹ kí tên vào bài đề ôn cô đã chấm'],
-'2026-12-20':['tv1:73','tv1:74','tv1:75','readvi','ma','note:Đọc lại bài 71–75 lần nữa','note:Làm nốt đề cương Toán và Tiếng Việt','note:Bỏ bài đề ôn đã có chữ kí của mẹ vào cặp'],
-'2026-12-21':['vi','ma','note:Sáng nay nộp lại cho cô bài đề ôn đã có chữ kí của mẹ'],'2026-12-22':['readvi','unit'],'2026-12-23':['vi','ma'],
+'2026-12-20':['tv1:73','tv1:74','tv1:75','hw:en1-viet','readvi','ma','note:Tô và viết phiếu Tiếng Anh Unit 7–8 (mẹ in phiếu)','note:Đọc lại bài 71–75 lần nữa','note:Làm nốt đề cương Toán và Tiếng Việt','note:Bỏ bài đề ôn đã có chữ kí của mẹ vào cặp'],
+'2026-12-21':['vi','ma','hw:en1-viet','note:Sáng nay nộp lại cho cô bài đề ôn đã có chữ kí của mẹ'],'2026-12-22':['readvi','unit','hw:en1-viet'],'2026-12-23':['vi','ma'],
 '2026-12-24':['readvi','ma'],'2026-12-25':['vi','unit'],'2026-12-26':['readvi','ma'],'2026-12-27':['readvi','vi'],'2026-12-28':['readvi','ma'],
 '2026-12-29':['readvi','vi','note:Đọc to bài trong sách Tiếng Việt cho mẹ nghe'],
 '2026-12-30':['readvi','ma'],'2026-12-31':['ma','vi'],'2027-01-01':['ma'],'2027-01-02':['ma','vi'],
