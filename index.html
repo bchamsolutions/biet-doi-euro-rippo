@@ -123,6 +123,7 @@ window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&a.inne
 <script src="tv1.js"></script>
 <script src="hw-en1.js"></script>
 <script src="g3.js"></script>
+<script src="hw-en3.js"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -378,7 +379,7 @@ function hwPool(h){if(h.sets)return h.sets.flatMap((S,si)=>S.qs.map((x,qi)=>Obje
   else out.push(Object.assign({key:''+i},x))});return out}
 function hwProg(kid,h){const m=((st.kids[kid].hw||{})[h.id])||{},n=hwPool(h).length;return [Object.values(m).filter(v=>v===1).length,n]}
 function hwSetsDone(kid,h){const m=((st.kids[kid].hw||{})[h.id])||{};return h.sets.map((S,si)=>S.qs.filter((_,qi)=>(si+'.'+qi) in m).length)}
-function hwQ(h,x,id){if(x.self)return {type:'self',s:h.s,t:x.t||h.tag,q:x.q,a:x.a,lang:'vi',say:'',pass:x.pass||'',hw:{id,key:x.key}};const en=h.s==='en'&&(!x.noSay||x.say);return mc({s:h.s,t:x.t||h.tag,q:x.q,ok:x.ok,bad:x.bad,ex:x.ex||'',lang:en?'en':'vi',say:x.say||(x.noSay||h.sets?'':x.q),pass:x.pass||(x.p&&h.passages?h.passages[x.p]:''),hw:{id,key:x.key}})}
+function hwQ(h,x,id){if(x.speak)return {type:'speak',s:h.s,t:x.t||h.tag,q:x.q,target:x.speak,say:x.say||'',lang:'en',ex:x.ex||'',hw:{id,key:x.key}};if(x.self)return {type:'self',s:h.s,t:x.t||h.tag,q:x.q,a:x.a,lang:'vi',say:'',pass:x.pass||'',hw:{id,key:x.key}};const en=h.s==='en'&&(!x.noSay||x.say);return mc({s:h.s,t:x.t||h.tag,q:x.q,ok:x.ok,bad:x.bad,ex:x.ex||'',lang:en?'en':'vi',say:x.say||(x.noSay||h.sets?'':x.q),pass:x.pass||(x.p&&h.passages?h.passages[x.p]:''),hw:{id,key:x.key}})}
 function hwSet(kid,id,n,si){const h=hwOf(id);if(!h)return [];if(h.sets){if(si==null){const d=hwSetsDone(kid,h);let best=0;d.forEach((v,i)=>{const r=v/h.sets[i].qs.length,rb=d[best]/h.sets[best].qs.length;if(r<rb)best=i});si=best}si=+si;ui.setName=h.sets[si]?h.sets[si].n:'';return hwPool(h).filter(x=>x.si===si).map(x=>hwQ(h,x,id))}
   const m=((st.kids[kid].hw||{})[id])||{};const pool=hwPool(h);const a=shuf(pool.filter(x=>m[x.key]!==1)),b=shuf(pool.filter(x=>m[x.key]===1));
   return a.concat(b).slice(0,n).map(x=>hwQ(h,x,id))}
@@ -425,11 +426,11 @@ EXAMS.trump=[
 ['2026-12-30','2026-12-31','Tiếng Việt – Đọc thành tiếng','7:30'],['2027-01-04','2027-01-04','Toán','7:30'],
 ['2027-01-05','2027-01-05','Tiếng Việt – Đọc hiểu','7:30'],['2027-01-05','2027-01-05','Tiếng Việt – Viết','9:15']];
 PLAN.trump={
-'2026-12-20':['unit','readen','en','note:Tập nói tiếng Anh: giới thiệu tên, tuổi, sở thích, bạn bè (thi nói từ 21/12)'],
-'2026-12-21':['readen','unit','ti'],
-'2026-12-22':['readen','en','ma'],
-'2026-12-23':['ti','en','vi'],
-'2026-12-24':['ti','cn','readvi'],
+'2026-12-20':['hw:en3-noi','unit','readen','en','note:Tập nói tiếng Anh: giới thiệu tên, tuổi, sở thích, bạn bè (thi nói từ 21/12)'],
+'2026-12-21':['hw:en3-noi','readen','unit','ti'],
+'2026-12-22':['hw:en3-noi','readen','en','ma'],
+'2026-12-23':['hw:en3-noi','ti','en','vi'],
+'2026-12-24':['hw:en3-noi','ti','cn','readvi'],
 '2026-12-25':['ti','cn','en'],
 '2026-12-26':['ti','en','readvi','note:Ôn kĩ Tin học: chuột, bàn phím, an toàn khi dùng máy tính'],
 '2026-12-27':['ti','en','cn','note:Mai 7:30 thi Tin học lý thuyết, tối ngủ sớm'],
@@ -776,7 +777,7 @@ function render(){
 let newVer=false;
 const updBar=()=>newVer?`<button class="btn" data-a="upd" style="width:100%;margin-bottom:14px;background:#14935a;color:#fff;font-size:20px">🔄 Có bản mới · Bấm để cập nhật</button>`:'';
 function hardUpdate(){const a=$('#app');if(a)a.innerHTML='<div class="panel center"><p class="ti" style="font-size:26px">Đang cập nhật…</p></div>';
-  const fs=[location.pathname,'hw.js','hw-de4.js','tv1.js','hw-en1.js','g3.js','manifest.json','icon-192.png'];
+  const fs=[location.pathname,'hw.js','hw-de4.js','tv1.js','hw-en1.js','g3.js','hw-en3.js','manifest.json','icon-192.png'];
   Promise.all(fs.map(f=>fetch(f,{cache:'reload'}).catch(()=>{}))).then(()=>{try{caches&&caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))}catch(e){}setTimeout(()=>location.reload(),200)})}
 function vHome(){
   if(!loaded)return '<div class="panel center"><p class="ti" style="font-size:28px">Đang mở lớp học…</p><p class="small">Đang tải sao và tiến độ của cả biệt đội.</p></div>';
