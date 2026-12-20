@@ -125,6 +125,7 @@ window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&a.inne
 <script src="g3.js"></script>
 <script src="hw-en3.js"></script>
 <script src="lv.js"></script>
+<script src="kho.js"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -477,7 +478,7 @@ async function sendReport(id){
   m.hidden=false;m.innerHTML=`<div class="mb"><h2 style="font-size:24px">Kết quả gửi mẹ</h2><p class="small">${ok?'Đã sao chép. Con mở Zalo, dán vào tin nhắn gửi mẹ nhé.':'Con chụp màn hình này gửi mẹ nhé.'}</p><pre style="white-space:pre-wrap;font:15px/1.5 Nunito,sans-serif;background:var(--card);padding:12px;border-radius:12px">${esc(txt)}</pre><div class="row" style="justify-content:flex-end"><button class="btn p" data-a="mclose">Xong</button></div></div>`;
 }
 /* ---------- Học đều các môn ---------- */
-const subjOfKey=x=>SUBJ[x]?x:x==='unit'?'en':x.startsWith('tv1:')?'vi':x.startsWith('hw:')?((hwOf(x.split(':')[1])||{}).s||null):null;
+const subjOfKey=x=>SUBJ[x]?x:x.startsWith('ex:')?x.split(':')[1]:x==='unit'?'en':x.startsWith('tv1:')?'vi':x.startsWith('hw:')?((hwOf(x.split(':')[1])||{}).s||null):null;
 function subj7(id){const k=st.kids[id],c={},sd=k.sd||{};for(let i=0;i<7;i++){const dt=new Date();dt.setDate(dt.getDate()-i);const d=dkey(dt);
   const a=Object.assign({},sd[d]||{}),b={};for(const h of k.hist||[])if(dkey(new Date(h.d))===d){const x=subjOfKey(h.s);if(x)b[x]=(b[x]||0)+h.n}
   for(const x in b)a[x]=Math.max(a[x]||0,b[x]);for(const x in a)c[x]=(c[x]||0)+a[x]}return c}
@@ -540,7 +541,7 @@ const lvKey=s=>s==='unit'?'en':s&&s.startsWith('tv1:')?'vi':s;
 function lvOf(id,s){const k=id&&st.kids[id];if(!k)return 1;s=lvKey(s);k.lv=k.lv||{};if(!k.lv[s]){const a=Object.values(k.stats[s]||{}).reduce((x,y)=>[x[0]+y[0],x[1]+y[1]],[0,0]);k.lv[s]=a[0]>=60&&a[1]/a[0]>=.85?2:1}return k.lv[s]}
 const lvPick=T=>{const L=LV||1,ok=T.filter(t=>t[0]<=L),top=ok.filter(t=>t[0]===L);return (L>1&&top.length&&R(10)<6?pick(top):pick(ok))[1]()};
 const LVN=['','Dễ','Vừa','Khó'];
-{const B=window.LVB||{},M={VI5,SC5,HG5,TI5,CN5,SC1};for(const n in M)if(B[n])for(const l of B[n].trim().split('\n')){const a=l.trim().split('|');const r=a.slice(1);r.lv=+a[0]||1;M[n].push(r)}}
+{const B=window.LVB||{},M={VI5,SC5,HG5,TI5,CN5,SC1,VI3,SC3,TI3,CN3};for(const n in M)if(B[n])for(const l of B[n].trim().split('\n')){const a=l.trim().split('|');const r=a.slice(1);r.lv=+a[0]||1;M[n].push(r)}}
 const fromBank=(rows,s)=>{const L=LV||1;let pool=rows.filter(r=>(r.lv||1)<=L);const top=pool.filter(r=>(r.lv||1)===L);if(L>1&&top.length&&R(10)<6)pool=top;const r=pick(pool.length?pool:rows);return mc({s,t:r[0],q:r[1],ok:r[2],bad:r.slice(3,6),ex:r[6]||''})};
 let DICT=null, TTS=null;
 
@@ -729,6 +730,18 @@ function spellV(w,syl){const out=new Set();const ws=wrongSyl(syl);if(ws)out.add(
   for(let i=0;i<d.length;i++){const c=d[i];if(/[\u0302\u031B\u0306]/.test(c)){out.add(w.replace(syl,(d.slice(0,i)+d.slice(i+1)).normalize('NFC')))}else if(/[aoue]/.test(c)&&!/[\u0302\u031B\u0306]/.test(d[i+1]||'')){const M={a:['\u0306','\u0302'],o:['\u0302','\u031B'],u:['\u031B'],e:['\u0302']}[c];for(const m of M)out.add(w.replace(syl,(d.slice(0,i+1)+m+d.slice(i+1)).normalize('NFC')))}}
   const T={'c':'k','k':'c','g':'gh','gh':'g','ng':'ngh','ngh':'ng'};const on=Object.keys(T).sort((a,b)=>b.length-a.length).find(o=>syl.toLowerCase().startsWith(o));if(on)out.add(w.replace(syl,T[on]+syl.slice(on.length)));
   out.delete(w);return shuf([...out])}
+/* ---------- Kho đề luyện thêm ---------- */
+const KHO=window.KHO||{};
+const khoSubs=g=>subjFor(g);
+function khoPass(id,s,L){const e=(st.kids[id].ex||{})[s]||{};return e[L]||0}
+function khoOpen(id,s,L){return L===1||khoPass(id,s,L-1)>0}
+function exSet(id,s,L){const g=KIDS[id].grade,P=((KHO[g]||{})[s]||[]).filter(x=>x.lv<=L),out=[];let name=`Đề luyện thêm · ${sName(s,g)} · Mức ${L} (${LVN[L]})`;
+  if(P.length){const top=P.filter(x=>x.lv===L),ps=pick(top.length&&R(10)<7?top:P);const sh=shuf(ps.qs).slice(0,5);for(const r of sh)out.push(mc({s,t:'Đọc hiểu: '+ps.t,q:r[0],ok:r[1],bad:r.slice(2,5),ex:r[5]||'',pass:ps.p,say:s==='en'?r[0]:'',lang:s==='en'?'en':'vi'}));name+=` · Bài đọc "${ps.t}"`}
+  const rest=pickSet(()=>{LV=L;return gen(s,g)},10-out.length,id);ui.setName=name;return out.concat(rest)}
+function khoCard(id){const K=KIDS[id],k=st.kids[id],left=hwFor(id).filter(h=>{const [a,n]=hwProg(id,h);return a<n});
+  if(left.length){const rem=left.reduce((t,h)=>{const [a,n]=hwProg(id,h);return t+n-a},0);return `<div class="panel" style="margin-top:16px;border:3px dashed #8a8fa8"><h3 style="margin:0 0 4px">🔒 Kho đề luyện thêm</h3><p class="small" style="margin:0">Mở khi con làm xong bài cô giao (còn ${rem} câu chưa thuộc). Có 3 mức: Dễ → Vừa → Khó.</p></div>`}
+  return `<div class="panel" style="margin-top:16px;border:3px solid #7048e8"><h3 style="margin:0 0 4px">📗 Kho đề luyện thêm</h3><p class="small" style="margin:0 0 10px">Con đã xong bài cô giao. Làm đúng từ 8/10 ở mức này để mở mức tiếp theo. Môn Tiếng Việt${K.grade>=3?' và Tiếng Anh':''} có bài đọc hiểu.</p>
+  ${khoSubs(K.grade).map(s=>`<div style="margin:10px 0 4px"><b>${esc(sName(s,K.grade))}</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px">${[1,2,3].map(L=>{const op=khoOpen(id,s,L),ps=khoPass(id,s,L);return `<button class="btn ${op?(ps?'':'p'):''}" style="padding:8px 4px;font-size:15px;min-height:0;${op?'':'opacity:.5'}" ${op?`data-a="start" data-s="ex:${s}:${L}"`:'disabled'}>${op?'':'🔒 '}Mức ${L}${ps?` ✅${ps>1?'×'+ps:''}`:''}</button>`}).join('')}</div></div>`).join('')}</div>`}
 function genTV1x(L,it,allV,allIt,t,x){
   const onset=syl=>{const c=[...syl.normalize('NFC')],b=c.map(ch=>bch(ch.toLowerCase())).join('');const o=ONS.find(z=>b.startsWith(z)&&b.length>z.length)||'';return c.slice(0,o.length).join('')};
   const blank=()=>{const on=onset(x.syl);return mc({s:'vi',t,q:`Nghe rồi chọn vần còn thiếu: ${x.w.replace(x.syl,on+'…')}`,say:x.w,ok:x.v,bad:shuf(Object.keys(L.v).filter(v=>v!==x.v)).concat(shuf(allV.filter(v=>v!==x.v))).slice(0,3),ex:`${x.w}: vần ${x.v}`})};
@@ -879,7 +892,7 @@ function render(){
 let newVer=false;
 const updBar=()=>newVer?`<button class="btn" data-a="upd" style="width:100%;margin-bottom:14px;background:#14935a;color:#fff;font-size:20px">🔄 Có bản mới · Bấm để cập nhật</button>`:'';
 function hardUpdate(){const a=$('#app');if(a)a.innerHTML='<div class="panel center"><p class="ti" style="font-size:26px">Đang cập nhật…</p></div>';
-  const fs=[location.pathname,'hw.js','hw-de4.js','tv1.js','hw-en1.js','g3.js','hw-en3.js','lv.js','manifest.json','icon-192.png'];
+  const fs=[location.pathname,'hw.js','hw-de4.js','tv1.js','hw-en1.js','g3.js','hw-en3.js','lv.js','kho.js','manifest.json','icon-192.png'];
   Promise.all(fs.map(f=>fetch(f,{cache:'reload'}).catch(()=>{}))).then(()=>{try{caches&&caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))}catch(e){}setTimeout(()=>location.reload(),200)})}
 function vHome(){
   if(!loaded)return '<div class="panel center"><p class="ti" style="font-size:28px">Đang mở lớp học…</p><p class="small">Đang tải sao và tiến độ của cả biệt đội.</p></div>';
@@ -893,6 +906,7 @@ function vKid(){
   const id=ui.kid,K=KIDS[id],k=st.kids[id],L=lvl(k),tn=todayN(k);
   return `${updBar()}<div class="hero" style="background:${K.col}">${face(id).replace('class="av"','width="120" height="120"')}<div><h2>Chào ${K.name}!</h2><p style="margin:4px 0 8px;font-weight:700">Cấp ${L.n} · còn ${50-k.earned%50} sao nữa lên cấp ${L.n+1}</p><div class="bar"><i style="width:${L.p}%"></i></div><p style="margin:10px 0 0;font-weight:700">Mục tiêu hôm nay: ${tn}/${st.cfg.goal} câu ${tn>=st.cfg.goal?'— xong rồi, giỏi quá!':''}</p></div></div>
   ${hwCard(id)}
+  ${khoCard(id)}
   ${todayCard(id)}
   ${balCard(id)}
   ${tv1Card(id)}
@@ -928,7 +942,7 @@ const STEP=3,MISS=2;let lastHalf=false,lastLoss=0,lastMH=false;
 function rec(id,q,ok){const k=st.kids[id];k.stats[q.s]=k.stats[q.s]||{};const a=k.stats[q.s][q.t]||[0,0];a[0]++;if(ok)a[1]++;k.stats[q.s][q.t]=a;const d=today();k.days[d]=(k.days[d]||0)+1;const sd=k.sd=k.sd||{},dd=sd[d]=sd[d]||{};dd[q.s]=(dd[q.s]||0)+1;{const sk=Object.keys(sd).sort();while(sk.length>14)delete sd[sk.shift()]}const ks=Object.keys(k.days).sort();while(ks.length>60)delete k.days[ks.shift()];let g=0;lastHalf=false;if(ok&&q.type!=='self'&&!(!q.hw&&!q.les&&noStar(id,q.s))){k.half=(k.half||0)+1;if(k.half>=STEP){k.half-=STEP;g=1;k.stars++;k.earned++}else lastHalf=true}lastLoss=0;lastMH=false;if(!ok&&q.type!=='self'&&q.type!=='speak'&&q.type!=='read'){k.miss=(k.miss||0)+1;if(k.miss>=MISS){k.miss-=MISS;if(k.stars>0){k.stars--;k.lost=(k.lost||0)+1;lastLoss=1}}else lastMH=true}if(ok&&q.type==='speak')k.speakOK++;save('kids/'+id);return g}
 function hwLeft(id){return hwFor(id).some(h=>{const [a,n]=hwProg(id,h);return a<n})}
 function noStar(id,s){return false;if(!hwLeft(id))return false;const a=Object.values(st.kids[id].stats[s]||{}).reduce((x,y)=>[x[0]+y[0],x[1]+y[1]],[0,0]);return a[0]>=40&&a[1]/a[0]>=.9}
-function startQuiz(s){const g=KIDS[ui.kid].grade;ui.setName='';const qs=s.startsWith('hw:')?hwSet(ui.kid,s.split(':')[1],10,s.split(':')[2]):s.startsWith('tv1:')?pickSet(()=>{LV=lvOf(ui.kid,'vi');return Object.assign(genTV1(+s.slice(4)),{les:1})},10,ui.kid):genSet(s,g,10,ui.kid);if(s.startsWith('tv1:'))ui.setName=tv1Name(+s.slice(4));if(!qs.length)return;ui=Object.assign({},ui,{view:'quiz',subj:s,qs,i:0,res:[],streak:0,best:0,mode:'solo',gain:0,hc:0,loss:0});ui.q=fresh(qs[0]);render();autoSay()}
+function startQuiz(s){const g=KIDS[ui.kid].grade;ui.setName='';const qs=s.startsWith('ex:')?exSet(ui.kid,s.split(':')[1],+s.split(':')[2]):s.startsWith('hw:')?hwSet(ui.kid,s.split(':')[1],10,s.split(':')[2]):s.startsWith('tv1:')?pickSet(()=>{LV=lvOf(ui.kid,'vi');return Object.assign(genTV1(+s.slice(4)),{les:1})},10,ui.kid):genSet(s,g,10,ui.kid);if(s.startsWith('tv1:'))ui.setName=tv1Name(+s.slice(4));if(!s.startsWith('ex:')&&!s.startsWith('tv1:')&&!s.startsWith('hw:'))ui.setName='';if(!qs.length)return;ui=Object.assign({},ui,{view:'quiz',subj:s,qs,i:0,res:[],streak:0,best:0,mode:'solo',gain:0,hc:0,loss:0});ui.q=fresh(qs[0]);render();autoSay()}
 const fresh=q=>({done:false,picked:-1,said:'',typed:'',ok:false});
 function curQ(){return ui.mode==='race'?ui.rq:ui.qs[ui.i]}
 function curGrade(){return ui.mode==='race'?pGrade(ui.players[ui.turn%ui.players.length]):KIDS[ui.kid].grade}
@@ -962,7 +976,7 @@ function finishQuiz(){
   const id=ui.kid,k=st.kids[id],right=ui.res.filter(Boolean).length,n=ui.qs.length;
   k.quizzes++;k.best=Math.max(k.best,ui.best);let bonus=0;if(ui.res.every((r,i)=>r||ui.qs[i].type==='self')&&ui.res.length===n){if(right===n)k.perfect++;if(ui.hc>0){bonus=1;k.stars+=1;k.earned+=1}}
   k.hist.unshift({d:Date.now(),s:ui.subj.startsWith('hw:')?ui.subj.split(':').slice(0,2).join(':'):ui.subj,r:right,n});markPlan(id,ui.subj.startsWith('hw:')?ui.subj.split(':').slice(0,2).join(':'):ui.subj);k.hist=k.hist.slice(0,40);
-  let lvMsg='';{const lk=lvKey(ui.subj);if(SUBJ[lk]&&!ui.subj.startsWith('hw:')&&ui.subj!=='mix'){const cur=lvOf(id,lk),pc=right/n;k.lvs=k.lvs||{};if(pc>=.8){k.lvs[lk]=(k.lvs[lk]||0)+1;if(k.lvs[lk]>=2&&cur<3){k.lv[lk]=cur+1;k.lvs[lk]=0;lvMsg=`🎉 Lên độ khó ${cur+1}/3 (${LVN[cur+1]}): đề sẽ khó hơn!`}}else{k.lvs[lk]=0;if(pc<.5&&cur>1){k.lv[lk]=cur-1;lvMsg=`Độ khó giảm về ${cur-1}/3 để con luyện chắc lại.`}}if(!lvMsg)lvMsg=`Độ khó hiện tại: ${k.lv[lk]}/3 (${LVN[k.lv[lk]]})${k.lv[lk]<3?(k.lvs[lk]?' · Thêm 1 bài đúng từ 8/10 nữa là lên độ khó':' · Đúng từ 8/10 hai bài liền để lên độ khó'):''}`}}
+  let lvMsg='';if(ui.subj.startsWith('ex:')){const [,es,el]=ui.subj.split(':'),L=+el;k.ex=k.ex||{};const e=k.ex[es]=k.ex[es]||{};if(right>=8){e[L]=(e[L]||0)+1;lvMsg=L<3?(e[L]===1?`🎉 Đạt Mức ${L}! Đã mở Mức ${L+1} (${LVN[L+1]}).`:`Đạt Mức ${L} lần ${e[L]}. Thử Mức ${L+1} nhé!`):`🏆 Đạt Mức 3 (Khó)${e[L]>1?' lần '+e[L]:''}! Giỏi quá!`}else lvMsg=`Cần đúng từ 8/10 để đạt Mức ${L}. Con làm lại nhé!`}{const lk=lvKey(ui.subj);if(SUBJ[lk]&&!ui.subj.startsWith('hw:')&&ui.subj!=='mix'){const cur=lvOf(id,lk),pc=right/n;k.lvs=k.lvs||{};if(pc>=.8){k.lvs[lk]=(k.lvs[lk]||0)+1;if(k.lvs[lk]>=2&&cur<3){k.lv[lk]=cur+1;k.lvs[lk]=0;lvMsg=`🎉 Lên độ khó ${cur+1}/3 (${LVN[cur+1]}): đề sẽ khó hơn!`}}else{k.lvs[lk]=0;if(pc<.5&&cur>1){k.lv[lk]=cur-1;lvMsg=`Độ khó giảm về ${cur-1}/3 để con luyện chắc lại.`}}if(!lvMsg)lvMsg=`Độ khó hiện tại: ${k.lv[lk]}/3 (${LVN[k.lv[lk]]})${k.lv[lk]<3?(k.lvs[lk]?' · Thêm 1 bài đúng từ 8/10 nữa là lên độ khó':' · Đúng từ 8/10 hai bài liền để lên độ khó'):''}`}}
   const nw=checkBadges(id);save('kids/'+id);
   ui=Object.assign({},ui,{view:'done',sum:{right,n,bonus,gain:ui.gain||0,loss:ui.loss||0,lvMsg,nw:nw.map(b=>b[0])}});render();
   speak(right===n?'Tuyệt vời! Con đúng hết rồi!':right>=n*.7?'Giỏi lắm!':'Cố gắng thêm chút nữa nhé!','vi');
@@ -1170,7 +1184,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden
 function start(d){
   if(d&&d.ui&&d.ui.view&&!['mom'].includes(d.ui.view)&&!(d.ui.kid&&d.ui.view!=='home'&&['race','raceSetup','raceDone'].indexOf(d.ui.view)<0))ui=d.ui;
   addEventListener('hashchange',()=>{if(/[#&]g=[A-Za-z0-9]{24,}/.test(location.hash)&&MODE!=='fs'){FS.fam();location.reload()}else if(/[#&]k=[a-z]+/.test(location.hash))location.reload()});
-  window.BD={setLV:x=>{LV=x},lvOf,gen,cur:()=>{try{return curQ()}catch(e){return null}},st,FS,save,tv1Items,tv1L,rhyme,genTV1,tv1Lessons,get warn(){return warn},get mode(){return MODE}};
+  window.BD={setLV:x=>{LV=x},lvOf,gen,hwFor,hwPool,cur:()=>{try{return curQ()}catch(e){return null}},st,FS,save,tv1Items,tv1L,rhyme,genTV1,tv1Lessons,get warn(){return warn},get mode(){return MODE}};
   {const km=location.hash.match(/[#&]k=([a-z]+)/);if(km){try{if(KIDS[km[1]])localStorage.setItem('bder_me',km[1]);else localStorage.removeItem('bder_me')}catch(e){}}}
   render();initData();
   /* Tự cập nhật: máy mở app lâu không tải lại sẽ tự lấy bản mới khi bé không đang làm bài */
