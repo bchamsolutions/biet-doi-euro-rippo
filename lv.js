@@ -140,6 +140,27 @@ SC1:`
 2|Trời và đất|Khi trời nắng nóng, em nên:|Mặc quần áo mỏng, uống đủ nước|Mặc áo len dày|Chơi ngoài nắng buổi trưa|Không uống nước|Uống nước giúp cơ thể mát.
 3|Trời và đất|Mặt Trời mọc ở hướng nào?|Phía đông|Phía tây|Phía bắc|Phía nam|Mặt Trời mọc ở phía đông, lặn ở phía tây.
 3|Cơ thể và sức khỏe|Vì sao em cần ngủ đủ giấc?|Để cơ thể khỏe mạnh, học tốt|Để được xem ti vi|Để không phải ăn|Không cần ngủ|Trẻ em cần ngủ khoảng 9–10 tiếng mỗi đêm.
+1|Gia đình|Gia đình em gồm những ai?|Ông bà, bố mẹ, anh chị em sống cùng nhau|Chỉ có các bạn cùng lớp|Hàng xóm|Thầy cô giáo|Gia đình là những người thân sống cùng nhà.
+1|Gia đình|Mọi người trong gia đình cần đối xử với nhau thế nào?|Yêu thương, quan tâm, giúp đỡ nhau|Cãi nhau|Không nói chuyện với nhau|Tranh giành đồ chơi|Gia đình hạnh phúc khi mọi người yêu thương nhau.
+1|Gia đình|Phòng nào trong nhà dùng để ngủ?|Phòng ngủ|Nhà bếp|Phòng tắm|Sân|Phòng ngủ có giường.
+2|Gia đình|Đồ dùng nào thường để ở phòng khách?|Bộ bàn ghế, ti vi|Bếp ga|Giường ngủ|Bồn tắm|Phòng khách là nơi tiếp khách và cả nhà cùng ngồi chơi.
+2|Gia đình|Đồ dùng nào dùng để nấu ăn?|Nồi, chảo, bếp|Gối, chăn|Bàn chải đánh răng|Sách vở|Nồi, chảo, bếp là đồ dùng trong nhà bếp.
+2|Gia đình|Vì sao em cần sắp xếp đồ dùng gọn gàng?|Để nhà sạch đẹp và dễ tìm đồ|Để bố mẹ phải dọn|Để làm mất đồ|Không cần sắp xếp|Đồ dùng xong cất đúng chỗ.
+3|Gia đình|Khi ở nhà một mình, có người lạ gõ cửa, em nên làm gì?|Không mở cửa, gọi điện báo bố mẹ|Mở cửa mời vào|Đi theo người lạ|Nói cho người lạ biết em ở nhà một mình|Không mở cửa cho người lạ.
+3|Gia đình|Ngửi thấy mùi khét hoặc thấy khói trong nhà, em cần:|Ra khỏi chỗ đó và báo ngay người lớn|Trốn vào tủ|Tiếp tục chơi|Lấy nước đổ vào ổ điện|Báo người lớn để xử lí kịp thời.
+1|Trường học|Trường học là nơi để em làm gì?|Học tập, vui chơi cùng các bạn|Đi chợ|Nấu ăn|Ngủ cả ngày|Ở trường em học tập và vui chơi.
+1|Trường học|Trong lớp học thường có những đồ dùng nào?|Bàn ghế, bảng, phấn|Giường, tủ lạnh|Bếp ga, nồi|Xe máy|Lớp học có bàn ghế, bảng.
+2|Trường học|Bác bảo vệ ở trường làm công việc gì?|Trông giữ, bảo vệ trường học|Dạy học|Chữa bệnh|Bán hàng|Bác bảo vệ giữ an toàn cho trường.
+2|Trường học|Cô lao công ở trường làm công việc gì?|Quét dọn, giữ trường sạch đẹp|Dạy bài mới|Lái xe buýt|Khám bệnh|Em giữ vệ sinh để cô đỡ vất vả.
+2|Trường học|Em nên làm gì để giữ lớp học sạch đẹp?|Bỏ rác vào thùng, không vẽ bậy lên bàn|Vứt giấy dưới gầm bàn|Vẽ lên tường|Đổ nước ra sàn|Lớp sạch thì học tập vui hơn.
+3|Trường học|Khi lên xuống cầu thang ở trường, em cần:|Đi từ từ, bám tay vịn, không xô đẩy|Chạy thật nhanh|Trượt tay vịn|Xô đẩy bạn|Chạy nhảy trên cầu thang dễ bị ngã.
+1|Cộng đồng|Nơi em sống có những gì?|Nhà ở, đường phố, chợ, trường học|Chỉ có núi lửa|Chỉ có biển|Không có gì|Mỗi nơi có nhà cửa, đường đi, chợ, trường học.
+2|Cộng đồng|Bác nông dân làm việc ở đâu?|Trên đồng ruộng|Trong bệnh viện|Trong lớp học|Trên máy bay|Bác nông dân trồng lúa, trồng rau ngoài đồng.
+2|Cộng đồng|Cô giáo làm việc ở đâu?|Ở trường học|Ở ngoài đồng|Ở bệnh viện|Ở nhà máy|Cô giáo dạy học ở trường.
+2|Cộng đồng|Khi đi xe máy cùng bố mẹ, em cần:|Đội mũ bảo hiểm, ngồi yên|Đứng trên xe|Không đội mũ|Buông tay ra vẫy|Đội mũ bảo hiểm để bảo vệ đầu.
+3|Cộng đồng|Khi đèn tín hiệu màu vàng sáng, người đi xe cần:|Đi chậm lại|Đi thật nhanh|Quay đầu xe|Bấm còi thật to|Đèn vàng báo chuẩn bị dừng, phải đi chậm lại.
+3|Cộng đồng|Em nên đi bộ ở đâu khi ra đường?|Trên vỉa hè hoặc sát lề đường bên phải|Giữa lòng đường|Trên đường ray|Trên dải phân cách|Đi trên vỉa hè cho an toàn.
+3|Cộng đồng|Tết Nguyên đán thường có hoạt động nào?|Gói bánh chưng, chúc Tết ông bà|Rước đèn ông sao|Đi học bình thường|Thi chạy marathon|Rước đèn là hoạt động của Tết Trung thu.
 `
 };
 /* Dữ liệu sinh đề Tiếng Việt lớp 5 */
