@@ -669,10 +669,15 @@ function fsLine(){const i=FS.info();if(!i.on)return 'Máy này chưa kết nối
 function fsPanel(){const i=FS.info();return `<div class="panel"><h3 style="margin-top:0">Đồng bộ gia đình</h3><p class="small" id="fsSt" style="margin-top:0">${fsLine()}</p>${i.on?`<p class="small">Mở link gia đình trên máy khác (máy của mẹ, máy của con) để cùng xem một bảng điểm. Chỉ gửi cho người trong nhà.</p><div class="row"><button class="btn p" data-a="famShare">Gửi link gia đình</button><button class="btn" data-a="famSync">Đồng bộ ngay</button><span id="famMsg" class="small"></span></div>`:''}</div>`}
 
 /* ---------- Âm thanh ---------- */
+/* iPhone/iPad chỉ cho phát giọng đọc sau lần chạm đầu tiên: mở khóa ngay khi bé chạm màn hình */
+let ttsUnlocked=false;
+function unlockTTS(){if(ttsUnlocked||!window.speechSynthesis)return;ttsUnlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);speechSynthesis.getVoices()}catch(e){}}
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockTTS,{capture:true,passive:true}));
+try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}}catch(e){}
 function speak(text,lang){
   if(!text)return;
   try{DICT&&dictOn&&DICT.stop()}catch(e){}
-  const fb=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'vi-VN';try{const vs=speechSynthesis.getVoices().filter(x=>(lang==='en'?/^en[-_]/i:/^vi/i).test(x.lang));if(vs.length)u.voice=vs.find(x=>/Google|Samantha|Daniel|Karen|Linh/i.test(x.name))||vs[0]}catch(e){}u.rate=lang==='en'?.85:1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+  const fb=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'vi-VN';try{const vs=speechSynthesis.getVoices().filter(x=>(lang==='en'?/^en[-_]/i:/^vi/i).test(x.lang));if(vs.length)u.voice=vs.find(x=>/Google|Samantha|Daniel|Karen|Linh/i.test(x.name))||vs[0]}catch(e){}u.rate=lang==='en'?.85:1;const S=speechSynthesis;if(S.speaking||S.pending){S.cancel();setTimeout(()=>{try{S.speak(u)}catch(e){}},80)}else S.speak(u);if(S.paused)S.resume()}catch(e){}};
   if(TTS){TTS.speak(text,{language:lang==='en'?'en':'vi',rate:lang==='en'?.85:1}).catch(e=>{if(!e||e.code!=='viewer_stopped')fb()})}else fb();
 }
 let dictOn=false,dictText='',dictPart='';
