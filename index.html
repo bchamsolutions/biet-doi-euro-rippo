@@ -1000,6 +1000,10 @@ function start(d){
   window.BD={st,FS,save,tv1Items,tv1L,rhyme,genTV1,tv1Lessons,get warn(){return warn},get mode(){return MODE}};
   {const km=location.hash.match(/[#&]k=([a-z]+)/);if(km){try{if(KIDS[km[1]])localStorage.setItem('bder_me',km[1]);else localStorage.removeItem('bder_me')}catch(e){}}}
   render();initData();
+  /* Tự cập nhật: máy mở app lâu không tải lại sẽ tự lấy bản mới khi bé không đang làm bài */
+  if(location.protocol==='https:'&&!window.claude){let base=null;const sig=t=>t.length+':'+t.slice(-4000).split('').reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0);
+    const chk=()=>fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(!t)return;const g=sig(t);if(base===null)base=g;else if(g!==base&&['home','kid','mom','shop','badges'].includes(ui.view))location.reload()}).catch(()=>{});
+    chk();setInterval(chk,5*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}
   {let me=null;try{me=localStorage.getItem('bder_me')}catch(e){}if(me&&KIDS[me]){const go1=()=>{if(loaded){if(ui.view==='home')enterKid(me)}else setTimeout(go1,300)};go1()}}
   if(!window.claude){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR)DICT=webRec(SR),onDict()}
   if(window.claude){
