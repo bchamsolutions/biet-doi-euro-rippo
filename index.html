@@ -608,8 +608,10 @@ const FS=(()=>{
   try{dirty=JSON.parse(ls('bder_dirty')||'{}')}catch(e){}
   function fam(){
     const m=location.hash.match(/[#&]g=([A-Za-z0-9]{24,64})/);
-    if(m){ls('bder_fam',m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-    F=ls('bder_fam');return F&&/^[A-Za-z0-9]{24,64}$/.test(F)?F:(F=null);
+    if(m)ls('bder_fam',m[1]);
+    F=ls('bder_fam');
+    /* Giữ mã gia đình trên địa chỉ trang: khi "Thêm vào MH chính", iPhone/iPad lưu đúng địa chỉ này nên app cài xong vẫn vào được dữ liệu gia đình */
+    if(F&&!m){let me='';try{me=localStorage.getItem('bder_me')||''}catch(e){}try{history.replaceState(null,'',location.pathname+location.search+'#g='+F+(me?'&k='+me:''))}catch(e){}}return F&&/^[A-Za-z0-9]{24,64}$/.test(F)?F:(F=null);
   }
   const url=x=>BASE+'fam/'+F+'/d'+(x||'');
   const idOf=p=>p.replace(/\//g,'.'),pathOf=i=>i.replace(/\./g,'/');
