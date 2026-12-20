@@ -478,7 +478,8 @@ async function sendReport(id){
 /* ---------- Học đều các môn ---------- */
 const subjOfKey=x=>SUBJ[x]?x:x==='unit'?'en':x.startsWith('tv1:')?'vi':x.startsWith('hw:')?((hwOf(x.split(':')[1])||{}).s||null):null;
 function subj7(id){const k=st.kids[id],c={},sd=k.sd||{};for(let i=0;i<7;i++){const dt=new Date();dt.setDate(dt.getDate()-i);const d=dkey(dt);
-  if(sd[d]){for(const x in sd[d])c[x]=(c[x]||0)+sd[d][x]}else for(const h of k.hist||[])if(dkey(new Date(h.d))===d){const x=subjOfKey(h.s);if(x)c[x]=(c[x]||0)+h.n}}return c}
+  const a=Object.assign({},sd[d]||{}),b={};for(const h of k.hist||[])if(dkey(new Date(h.d))===d){const x=subjOfKey(h.s);if(x)b[x]=(b[x]||0)+h.n}
+  for(const x in b)a[x]=Math.max(a[x]||0,b[x]);for(const x in a)c[x]=(c[x]||0)+a[x]}return c}
 function balInfo(id){const g=KIDS[id].grade,ss=subjFor(g),c=subj7(id),tot=ss.reduce((a,x)=>a+(c[x]||0),0),lim=Math.max(10,Math.round(tot/ss.length*.5));
   const need=ss.filter(x=>(c[x]||0)<lim).sort((a,b)=>(c[a]||0)-(c[b]||0));return {g,ss,c,tot,need}}
 function balCard(id){const {g,ss,c,need}=balInfo(id),mx=Math.max(10,...ss.map(x=>c[x]||0));
