@@ -122,6 +122,7 @@ window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&a.inne
 <script src="hw-de4.js"></script>
 <script src="tv1.js"></script>
 <script src="hw-en1.js"></script>
+<script src="g3.js"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -135,13 +136,13 @@ const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 const today=()=>dkey(new Date());
 
 /* ---------- Gia đình & môn học ---------- */
-const KIDS={euro:{name:'Euro',grade:5,col:'#e8336f'},rippo:{name:'Rippo',grade:1,col:'#2448d8'},ken:{name:'Ken',grade:1,col:'#0f8a5f',bg:'#d9f5e8',same:'rippo'},roy:{name:'Roy',grade:1,col:'#6741d9',bg:'#ebe3ff',same:'rippo'}};
+const KIDS={euro:{name:'Euro',grade:5,col:'#e8336f'},rippo:{name:'Rippo',grade:1,col:'#2448d8'},ken:{name:'Ken',grade:1,col:'#0f8a5f',bg:'#d9f5e8',same:'rippo'},roy:{name:'Roy',grade:1,col:'#6741d9',bg:'#ebe3ff',same:'rippo'},trump:{name:'Trump',grade:3,col:'#d9480f',bg:'#ffe8d6'}};
 const IDS=Object.keys(KIDS);
 const base=id=>(KIDS[id]&&KIDS[id].same)||id;
-const FOCUS={5:'Unit 9: Our outdoor activities',1:'Unit 8: In the park'};
+const FOCUS={5:'Unit 9: Our outdoor activities',3:'Unit 10: Break time activities',1:'Unit 8: In the park'};
 const SUBJ={en:{n:'Tiếng Anh',ic:'ABC',c:'#2448d8'},ma:{n:'Toán',ic:'1+2',c:'#f07b12'},vi:{n:'Tiếng Việt',ic:'Aa',c:'#d6336c'},sc:{n:'Khoa học',n1:'Tự nhiên & Xã hội',ic:'leaf',c:'#14935a'},hg:{n:'Lịch sử & Địa lý',ic:'globe',c:'#7048e8'},ti:{n:'Tin học',ic:'</>',c:'#0b7285'},cn:{n:'Công nghệ',ic:'gear',c:'#5c6b7a'}};
-const subjFor=g=>g===1?['en','ma','vi','sc']:['en','ma','vi','sc','hg','ti','cn'];
-const sName=(s,g)=>(g===1&&SUBJ[s].n1)||SUBJ[s].n;
+const subjFor=g=>g===1?['en','ma','vi','sc']:g===3?['en','ma','vi','sc','ti']:['en','ma','vi','sc','hg','ti','cn'];
+const sName=(s,g)=>(g<=3&&SUBJ[s].n1)||SUBJ[s].n;
 
 /* ---------- Ngân hàng câu hỏi ---------- */
 const bank=t=>t.trim().split('\n').map(l=>l.trim().split('|'));
@@ -180,6 +181,7 @@ const EN5={
 'Summer holidays':{w:'holiday,kỳ nghỉ;beach,bãi biển;mountain,ngọn núi;swim,bơi;sandcastle,lâu đài cát',p:[['Where will you go this summer? – I ___ go to Nha Trang.','will','did','was','am']]}
 };
 for(const k in EN5)EN5[k].w=EN5[k].w.split(';').map(x=>x.split(','));
+if(window.EN3)for(const k in window.EN3)if(typeof window.EN3[k].w==='string')window.EN3[k].w=window.EN3[k].w.split(';').map(x=>x.split(','));
 
 const VI1_SPELL=bank(`
 con gà|con ghà
@@ -311,7 +313,8 @@ Thế giới|Châu lục rộng lớn nhất thế giới là:|Châu Á|Châu Â
 Thế giới|Đại dương lớn nhất thế giới là:|Thái Bình Dương|Đại Tây Dương|Ấn Độ Dương|Bắc Băng Dương
 Thế giới|Việt Nam gia nhập ASEAN năm nào?|1995|1975|1986|2007`);
 
-const READ={5:[
+const VI3=bank(window.VI3||''),SC3=bank(window.SC3||''),TI3=bank(window.TI3||'');
+const READ={3:(window.READ3||[]).slice(),5:[
 {id:'v5a',lang:'vi',t:'Mùa xuân trên quê hương',p:['Mùa xuân về, cây cối đâm chồi nảy lộc.','Những cành đào trước ngõ bắt đầu hé nụ hồng tươi.','Trên cánh đồng, lúa non xanh mướt trải dài tít tắp.','Đàn chim én chao liệng trên bầu trời trong xanh.','Ai nấy đều rộn ràng chuẩn bị đón Tết.'],g:{}},
 {id:'v5b',lang:'vi',t:'Người thầy của em',p:['Thầy giáo chủ nhiệm của em năm nay đã gần năm mươi tuổi.','Mái tóc thầy đã điểm bạc nhưng giọng giảng bài vẫn ấm áp.','Mỗi khi bạn nào chưa hiểu bài, thầy lại kiên nhẫn giảng lại.','Thầy luôn dặn chúng em phải sống trung thực và biết yêu thương.','Em rất kính trọng và biết ơn thầy.'],g:{}},
 {id:'u9',t:'Unit 9: A weekend at the campsite',p:['Last weekend, my class was at the campsite.','We played games and sang songs.','In the evening, we cooked dinner and danced around the campfire.','On Sunday, we went to the aquarium.','I saw a lot of fish and a big turtle.','We had a really good time!'],g:{weekend:'cuối tuần',campsite:'khu cắm trại',played:'đã chơi',sang:'đã hát',evening:'buổi tối',cooked:'đã nấu',danced:'đã nhảy múa',campfire:'lửa trại',went:'đã đi',aquarium:'thủy cung',saw:'đã nhìn thấy',turtle:'con rùa',had:'đã có'}},
@@ -416,13 +419,14 @@ const pd=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const dd=k=>{const d=pd(k);return d.getDate()+'/'+(d.getMonth()+1)};
 const wd=k=>['CN','T2','T3','T4','T5','T6','T7'][pd(k).getDay()];
 const dayDiff=k=>Math.round((pd(k)-pd(today()))/864e5);
+EXAMS.trump=EXAMS.trump||[];PLAN.trump=PLAN.trump||{};
 const PLBL={readvi:'Đọc thành tiếng',readen:'Luyện đọc – nói tiếng Anh',unit:'Bài tuần này (Tiếng Anh)'};
 const pLabel=(x,g)=>x.startsWith('note:')?x.slice(5):x.startsWith('tv1:')?tv1Name(+x.slice(4)):x.startsWith('hw:')?'Bài cô giao: '+((hwOf(x.slice(3))||{}).title||''):PLBL[x]||sName(x,g);
 const hName=(x,g)=>x==='mix'?'Trộn các môn':x==='unit'?'Bài tuần này':x==='race'?'Thi đua':x.startsWith('tv1:')?'Tiếng Việt '+tv1Name(+x.slice(4)):x.startsWith('hw:')?'Bài cô giao – '+((hwOf(x.split(':')[1])||{}).title||''):SUBJ[x]?sName(x,g):x;
 const examsOn=(id,k)=>EXAMS[base(id)].filter(e=>e[0]<=k&&k<=e[1]);
 function nextExam(id){const t=today();const e=EXAMS[base(id)].filter(e=>e[1]>=t).sort((a,b)=>a[0]<b[0]?-1:1)[0];return e}
 function markPlan(id,key){const k=st.kids[id],t=today();k.plan=k.plan||{};k.plan[t]=k.plan[t]||{};k.plan[t][key]=1;const ks=Object.keys(k.plan).sort();while(ks.length>40)delete k.plan[ks.shift()]}
-function examLine(id){const e=nextExam(id);if(!e)return 'Đã thi xong học kì I';const n=dayDiff(e[0]);return n<=0?`Đang trong lịch thi: ${e[2]}`:`Thi gần nhất: ${e[2]} · còn ${n} ngày`}
+function examLine(id){const e=nextExam(id);if(!e)return EXAMS[base(id)].length?'Đã thi xong học kì I':'Lịch thi: mẹ sắp cập nhật';const n=dayDiff(e[0]);return n<=0?`Đang trong lịch thi: ${e[2]}`:`Thi gần nhất: ${e[2]} · còn ${n} ngày`}
 function report(id){
   const K=KIDS[id],k=st.kids[id],t=today(),g=K.grade;
   const hs=k.hist.filter(h=>dkey(new Date(h.d))===t);
@@ -455,7 +459,7 @@ function todayCard(id){
   if(ex.length)h+=`<p style="margin:10px 0 0;font-weight:800;color:var(--no)">Hôm nay có thi: ${ex.map(x=>esc(x[2])+' ('+esc(x[3])+')').join(', ')}</p>`;
   else if(e)h+=`<p style="margin:10px 0 0;font-weight:800">${esc(examLine(id))} (${dd(e[0])})</p>`;
   if(items&&items.length)h+=`<div class="pick" style="margin-top:12px">${items.map(x=>x.startsWith('note:')?`<span class="small" style="flex-basis:100%">• ${esc(x.slice(5))}</span>`:`<button class="${done[x]?'on':''}" data-a="pgo" data-p="${x}">${done[x]?'✓ ':''}${esc(pLabel(x,g))}</button>`).join('')}</div>`;
-  else h+=`<p class="small">${e?'Hôm nay không có bài ôn theo lịch, con tự chọn môn bên dưới nhé.':'Con đã thi xong, nghỉ ngơi và học nhẹ nhàng nhé.'}</p>`;
+  else h+=`<p class="small">${e?'Hôm nay không có bài ôn theo lịch, con tự chọn môn bên dưới nhé.':EXAMS[base(id)].length?'Con đã thi xong, nghỉ ngơi và học nhẹ nhàng nhé.':'Mẹ sắp cập nhật lịch thi. Hôm nay con tự chọn môn bên dưới nhé.'}</p>`;
   return h+'</div>';
 }
 function vPlan(){
@@ -476,6 +480,7 @@ function face(id){
   const hair=e?'<path d="M32 56c-2-22 12-34 28-34s30 12 28 34c-6-10-14-15-22-16-4 5-14 8-24 6-4 3-7 6-10 10z" fill="#3b2416"/><path d="M80 30l12-10 2 14zM80 30l14 6-10 8z" fill="#ff4f8b"/><circle cx="82" cy="31" r="4" fill="#ff8fb3"/><circle cx="43" cy="66" r="4.5" fill="#ff9fb8"/><circle cx="77" cy="66" r="4.5" fill="#ff9fb8"/>'
    :m?'<path d="M28 86c-6-30 4-62 32-62s38 32 32 62c-4-14-6-30-8-38-8 4-30 4-48 0-2 8-4 24-8 38z" fill="#2a1a10"/>'
    :id==='ken'?'<path d="M31 54c-3-22 12-32 29-32s32 10 29 32c-3-8-8-13-14-15-10 6-28 6-38 0-3 4-5 9-6 15z" fill="#1f140c"/>'
+   :id==='trump'?'<path d="M30 56c-4-24 12-34 30-34 14 0 26 6 30 18-10-6-24-6-34-2-10 4-18 10-26 18z" fill="#e0a100"/><path d="M40 30c10-8 34-10 50 6-14-4-30-2-44 4z" fill="#f4c430"/>'
    :id==='roy'?'<g fill="#5a3418"><circle cx="38" cy="42" r="9"/><circle cx="50" cy="33" r="10"/><circle cx="64" cy="31" r="10"/><circle cx="77" cy="36" r="9"/><circle cx="85" cy="47" r="8"/><circle cx="34" cy="53" r="7"/></g>'
    :'<path d="M32 52c-3-20 11-30 28-30s31 10 28 30c-2-6-6-10-10-12l-4 6-5-7-6 6-5-7-6 7-5-6c-6 3-12 8-15 13z" fill="#3b2416"/><path d="M58 24l4-10 5 9z" fill="#3b2416"/>';
   return `<svg class="av" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="${bg}"/>${back}<path d="M22 120c4-26 18-36 38-36s34 10 38 36z" fill="${shirt}"/><circle cx="60" cy="58" r="28" fill="#f7c59f"/>${hair}<circle cx="49" cy="58" r="3.2" fill="#14162b"/><circle cx="71" cy="58" r="3.2" fill="#14162b"/><path d="M50 70q10 9 20 0" fill="none" stroke="#14162b" stroke-width="3" stroke-linecap="round"/></svg>`;
@@ -505,7 +510,7 @@ function genEN(g,ft){
     if(k<8)return mc({s:'en',t,q:'Đây là gì?',pic:pv(w[1]),say:'Đây là gì?',ok:w[0],bad:o.map(x=>x[0]),after:w[0],ex:`${w[0]} = ${w[2]}`,cls:num?'':''});
     return {type:'speak',s:'en',t,q:'Con hãy nói bằng tiếng Anh',pic:pv(w[1]),target:w[0],say:w[0],lang:'en',ex:`${w[0]} = ${w[2]}`};
   }
-  const t=ft||pick(Object.keys(EN5)),T=EN5[t],w=pick(T.w),o=T.w.filter(x=>x!==w),k=R(12);
+  const EB=g===3&&window.EN3?window.EN3:EN5,t=ft&&EB[ft]?ft:pick(Object.keys(EB)),T=EB[t],w=pick(T.w),o=T.w.filter(x=>x!==w),k=R(12);
   const full=p=>{const s=p[0].replace('___',p[1]);return s.includes('– ')?s.split('– ')[1]:s};
   if(k<3)return mc({s:'en',t,q:`"${w[0]}" nghĩa là gì?`,say:w[0],lang:'en',ok:w[1],bad:o.map(x=>x[1])});
   if(k<5)return mc({s:'en',t,q:`"${w[1]}" trong tiếng Anh là gì?`,say:w[1],ok:w[0],bad:o.map(x=>x[0]),after:w[0]});
@@ -515,7 +520,38 @@ function genEN(g,ft){
   const p=pick(T.p),sen=full(p);
   return {type:'speak',s:'en',t,q:'Con hãy đọc to câu này',pic:`<div class="qq">${esc(sen)}</div>`,target:sen,say:sen,lang:'en'};
 }
+function genMA3(){
+  const k=R(12),T='ma';
+  if(k===0){const a=R(8)+2,b=R(9)+2;return numQ({s:T,t:'Bảng nhân',q:`${a} × ${b} = ?`,say:`${a} nhân ${b} bằng mấy?`,v:a*b,bad:[a*b+a,a*b-a,a*b+b,a*b+1].filter(x=>x>0&&x!==a*b)})}
+  if(k===1){const a=R(8)+2,b=R(9)+2;return numQ({s:T,t:'Bảng chia',q:`${a*b} : ${a} = ?`,say:`${a*b} chia ${a} bằng mấy?`,v:b,bad:[b+1,b-1,b+2,a].filter(x=>x>0&&x!==b)})}
+  if(k===2){const b=R(8)+2,a=b<=3?R(200)+100:R(90)+10;const v=a*b;return numQ({s:T,t:'Nhân với số có một chữ số',q:`${a} × ${b} = ?`,v,bad:[v+10,v-10,v+b,a*(b+1)].filter(x=>x>0&&x!==v),ex:`${a} × ${b} = ${v}`})}
+  if(k===3){const b=R(8)+2,q=R(90)+10,dv=R(3)?0:R(b-1)+1,a=q*b+dv;
+    if(!dv)return numQ({s:T,t:'Chia cho số có một chữ số',q:`${a} : ${b} = ?`,v:q,bad:[q+1,q-1,q+10,q-10].filter(x=>x>0&&x!==q),ex:`${a} : ${b} = ${q}`});
+    return numQ({s:T,t:'Phép chia có dư',q:`${a} : ${b} được thương là ${q}, số dư là bao nhiêu?`,v:dv,bad:[0,dv+1,b,dv===1?2:dv-1].filter(x=>x!==dv&&x>=0),ex:`${a} = ${q} × ${b} + ${dv}. Số dư luôn bé hơn số chia ${b}.`})}
+  if(k===4){const a=R(9)+2,n=R(7)+2;return R(2)?numQ({s:T,t:'Gấp một số lên nhiều lần',q:`Gấp ${a} lên ${n} lần được bao nhiêu?`,v:a*n,bad:[a+n,a*n+a,a*n-1].filter(x=>x!==a*n),ex:`${a} × ${n} = ${a*n}`}):numQ({s:T,t:'Giảm một số đi nhiều lần',q:`Giảm ${a*n} đi ${n} lần được bao nhiêu?`,v:a,bad:[a*n-n,a+1,a*n+n].filter(x=>x>0&&x!==a),ex:`${a*n} : ${n} = ${a}`})}
+  if(k===5){const d=R(8)+2,v=R(9)+2;return numQ({s:T,t:'Một phần mấy',q:`1/${d} của ${d*v} là bao nhiêu?`,v,bad:[v+1,d*v-d,d,v*2].filter(x=>x>0&&x!==v),ex:`${d*v} : ${d} = ${v}`})}
+  if(k===6){const a=R(8)+2,b=R(9)+2,t=R(3);
+    if(t===0)return numQ({s:T,t:'Tìm thành phần chưa biết',q:`? × ${a} = ${a*b}`,v:b,bad:[b+1,b-1,a*b-a].filter(x=>x>0&&x!==b),ex:`Lấy tích chia cho thừa số đã biết: ${a*b} : ${a} = ${b}`});
+    if(t===1)return numQ({s:T,t:'Tìm thành phần chưa biết',q:`? : ${a} = ${b}`,v:a*b,bad:[a+b,a*b+a,a*b-1].filter(x=>x!==a*b),ex:`Lấy thương nhân với số chia: ${b} × ${a} = ${a*b}`});
+    return numQ({s:T,t:'Tìm thành phần chưa biết',q:`${a*b} : ? = ${b}`,v:a,bad:[a+1,a-1,b].filter(x=>x>0&&x!==a),ex:`Lấy số bị chia chia cho thương: ${a*b} : ${b} = ${a}`})}
+  if(k===7){const a=(R(9)+1)*10,b=R(8)+2,c=R(8)+2,t=R(4);
+    if(t===0){const v=a+b*c;return numQ({s:T,t:'Biểu thức số',q:`${a} + ${b} × ${c} = ?`,v,bad:[(a+b)*c,v+1,a+b+c].filter(x=>x!==v),ex:`Nhân trước, cộng sau: ${b} × ${c} = ${b*c}; ${a} + ${b*c} = ${v}`})}
+    if(t===1){const v=(a+b)*c;return numQ({s:T,t:'Biểu thức số',q:`(${a} + ${b}) × ${c} = ?`,v,bad:[a+b*c,v+c,v-c].filter(x=>x!==v),ex:`Trong ngoặc trước: ${a} + ${b} = ${a+b}; ${a+b} × ${c} = ${v}`})}
+    if(t===2){const m=b*c,minus=a>b,v=minus?a-b:a+b,op=minus?'−':'+';return numQ({s:T,t:'Biểu thức số',q:`${a} ${op} ${m} : ${c} = ?`,v,bad:[v+c,v+1,v+2,minus?a-m:a+m].filter(x=>x>0&&x!==v),ex:`Chia trước: ${m} : ${c} = ${b}; ${a} ${op} ${b} = ${v}`})}
+    const v=b*c-b;return numQ({s:T,t:'Biểu thức số',q:`${b} × ${c} − ${b} = ?`,v,bad:[v+1,b*c,c].filter(x=>x!==v),ex:`${b} × ${c} = ${b*c}; ${b*c} − ${b} = ${v}`})}
+  if(k===8){const U=[()=>{const x=R(9)+1;return [`${x} cm = ? mm`,x*10,'1 cm = 10 mm']},()=>{const x=R(9)+1;return [`${x} m = ? cm`,x*100,'1 m = 100 cm']},()=>{const x=R(5)+1;return [`${x} m = ? mm`,x*1000,'1 m = 1000 mm']},()=>{const x=R(5)+1;return [`${x} kg = ? g`,x*1000,'1 kg = 1000 g']},()=>{const x=R(5)+1;return [`${x} l = ? ml`,x*1000,'1 l = 1000 ml']},()=>{const x=(R(9)+1)*10;return [`${x} mm = ? cm`,x/10,'10 mm = 1 cm']}];const u=pick(U)();return numQ({s:T,t:'Đơn vị đo',q:u[0],v:u[1],bad:[u[1]*10,u[1]/10,u[1]+10].filter(x=>Number.isInteger(x)&&x>0&&x!==u[1]),ex:u[2]})}
+  if(k===9){const S=[()=>{const a=R(8)+2,b=R(8)+2;return [`Mỗi hộp có ${a} cái bánh. Hỏi ${b} hộp như thế có bao nhiêu cái bánh?`,a*b,`${a} × ${b} = ${a*b} (cái bánh)`]},
+    ()=>{const a=R(8)+2,b=R(8)+2;return [`Có ${a*b} quyển vở chia đều cho ${a} bạn. Mỗi bạn được mấy quyển vở?`,b,`${a*b} : ${a} = ${b} (quyển vở)`]},
+    ()=>{const a=R(8)+2,b=R(8)+2;return [`Có ${a*b} học sinh xếp thành các hàng, mỗi hàng ${a} bạn. Xếp được bao nhiêu hàng?`,b,`${a*b} : ${a} = ${b} (hàng)`]},
+    ()=>{const a=R(8)+2,n=R(4)+2;return [`Em có ${a} cái kẹo, chị có số kẹo gấp ${n} lần em. Chị có bao nhiêu cái kẹo?`,a*n,`${a} × ${n} = ${a*n} (cái kẹo)`]},
+    ()=>{const a=R(8)+2,n=R(4)+2;return [`Đoạn dây dài ${a*n} m được cắt thành ${n} đoạn bằng nhau. Mỗi đoạn dài mấy mét?`,a,`${a*n} : ${n} = ${a} (m)`]},
+    ()=>{const a=R(8)+2,n=R(6)+2;return [`Số lớn là ${a*n}, số bé là ${a}. Số lớn gấp mấy lần số bé?`,n,`${a*n} : ${a} = ${n} (lần)`]}];
+    const x=pick(S)();return numQ({s:T,t:'Bài toán có lời văn',q:x[0],v:x[1],ex:x[2]})}
+  if(k===10){const r=R(9)+2;return R(2)?numQ({s:T,t:'Hình tròn',q:`Hình tròn có bán kính ${r} cm. Đường kính dài bao nhiêu cm?`,v:r*2,bad:[r,r+2,r*4],ex:'Đường kính gấp 2 lần bán kính.'}):numQ({s:T,t:'Hình tròn',q:`Hình tròn có đường kính ${r*2} cm. Bán kính dài bao nhiêu cm?`,v:r,bad:[r*2,r*4,r+1],ex:'Bán kính bằng một nửa đường kính.'})}
+  const a=R(900)+100,b=R(5)?R(900)+100:a,s=a>b?'>':a<b?'<':'=';return mc({s:T,t:'So sánh số',q:`${a} ⬜ ${b}`,say:`Chọn dấu đúng để so sánh ${a} và ${b}`,ok:s,bad:['>','<','=']});
+}
 function genMA(g){
+  if(g===3)return genMA3();
   const k=R(g===1?9:11);
   if(g===1){
     if(k===0){const n=R(9)+2,e=pick(['🍎','⭐','🐟','🎈','🐥','🌸']);return numQ({s:'ma',t:'Đếm',q:'Có bao nhiêu hình?',say:'Con hãy đếm xem có bao nhiêu hình',pic:e.repeat(n),cls:'sm',v:n,bad:[n-1,n+1,n+2].filter(x=>x>0)})}
@@ -542,6 +578,7 @@ function genMA(g){
 }
 function genVI(g){
   if(g===5)return fromBank(VI5,'vi');
+  if(g===3)return fromBank(VI3,'vi');
   if(TV1.length&&R(2))return genTV1(pick(tv1Lessons()));
   const k=R(4);
   if(k===0){const r=pick(VI1_SPELL);return mc({s:'vi',t:'Chính tả',q:'Từ nào viết đúng chính tả?',ok:r[0],bad:[r[1]],say:'Từ nào viết đúng chính tả?',after:'',ex:''})}
@@ -549,7 +586,7 @@ function genVI(g){
   if(k===2){const w=pick(VI1_PIC);return mc({s:'vi',t:'Nhìn hình, chọn chữ',q:'Đây là gì?',pic:esc(w[0]),ok:w[1],bad:VI1_PIC.map(x=>x[1])})}
   const s=pick(VI1_SENT),n=s.split(' ').length;return numQ({s:'vi',t:'Đếm tiếng',q:`Câu "${s}" có mấy tiếng?`,v:n,bad:[n-1,n+1,n+2]});
 }
-function gen(s,g){if(s==='unit')return genEN(g,FOCUS[g]);if(s==='en')return genEN(g);if(s==='ma')return genMA(g);if(s==='vi')return genVI(g);if(s==='sc')return fromBank(g===1?SC1:SC5,'sc');if(s==='ti')return fromBank(TI5,'ti');if(s==='cn')return fromBank(CN5,'cn');return fromBank(HG5,'hg')}
+function gen(s,g){if(s==='unit')return genEN(g,FOCUS[g]);if(s==='en')return genEN(g);if(s==='ma')return genMA(g);if(s==='vi')return genVI(g);if(s==='sc')return fromBank(g===1?SC1:g===3?SC3:SC5,'sc');if(s==='ti')return fromBank(g===3?TI3:TI5,'ti');if(s==='cn')return fromBank(CN5,'cn');return fromBank(HG5,'hg')}
 const qKey=q=>q.q+'|'+(q.ok||q.target)+'|'+(q.pic||'')+'|'+(q.say||'');
 function pickSet(fn,n,kid){const out=[],seen=new Set(),k=kid&&st.kids[kid],old=new Set(k&&k.seen||[]);let tries=0;while(out.length<n&&tries<400){tries++;const q=fn();const key=qKey(q);if(seen.has(key))continue;if(old.has(key)&&tries<320)continue;seen.add(key);out.push(q)}
   if(k)k.seen=[...seen].concat((k.seen||[]).filter(x=>!seen.has(x))).slice(0,250);return out}
@@ -717,7 +754,7 @@ function render(){
 let newVer=false;
 const updBar=()=>newVer?`<button class="btn" data-a="upd" style="width:100%;margin-bottom:14px;background:#14935a;color:#fff;font-size:20px">🔄 Có bản mới · Bấm để cập nhật</button>`:'';
 function hardUpdate(){const a=$('#app');if(a)a.innerHTML='<div class="panel center"><p class="ti" style="font-size:26px">Đang cập nhật…</p></div>';
-  const fs=[location.pathname,'hw.js','hw-de4.js','tv1.js','hw-en1.js','manifest.json','icon-192.png'];
+  const fs=[location.pathname,'hw.js','hw-de4.js','tv1.js','hw-en1.js','g3.js','manifest.json','icon-192.png'];
   Promise.all(fs.map(f=>fetch(f,{cache:'reload'}).catch(()=>{}))).then(()=>{try{caches&&caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))}catch(e){}setTimeout(()=>location.reload(),200)})}
 function vHome(){
   if(!loaded)return '<div class="panel center"><p class="ti" style="font-size:28px">Đang mở lớp học…</p><p class="small">Đang tải sao và tiến độ của cả biệt đội.</p></div>';
@@ -1005,7 +1042,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden
 function start(d){
   if(d&&d.ui&&d.ui.view&&!['mom'].includes(d.ui.view)&&!(d.ui.kid&&d.ui.view!=='home'&&['race','raceSetup','raceDone'].indexOf(d.ui.view)<0))ui=d.ui;
   addEventListener('hashchange',()=>{if(/[#&]g=[A-Za-z0-9]{24,}/.test(location.hash)&&MODE!=='fs'){FS.fam();location.reload()}else if(/[#&]k=[a-z]+/.test(location.hash))location.reload()});
-  window.BD={cur:()=>curQ(),st,FS,save,tv1Items,tv1L,rhyme,genTV1,tv1Lessons,get warn(){return warn},get mode(){return MODE}};
+  window.BD={gen,cur:()=>{try{return curQ()}catch(e){return null}},st,FS,save,tv1Items,tv1L,rhyme,genTV1,tv1Lessons,get warn(){return warn},get mode(){return MODE}};
   {const km=location.hash.match(/[#&]k=([a-z]+)/);if(km){try{if(KIDS[km[1]])localStorage.setItem('bder_me',km[1]);else localStorage.removeItem('bder_me')}catch(e){}}}
   render();initData();
   /* Tự cập nhật: máy mở app lâu không tải lại sẽ tự lấy bản mới khi bé không đang làm bài */
