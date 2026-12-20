@@ -386,3 +386,40 @@ window.READ3=[
 {id:'v3g',lang:'vi',t:'Vườn rau của ông',p:['Sau nhà em có một mảnh vườn nhỏ, nơi ông nội trồng đủ loại rau xanh.','Mỗi sáng sớm, ông xách bình ra tưới cho những luống cải đang lên xanh mơn mởn.','Em thích nhất là giàn mướp, hoa nở vàng tươi thu hút những chú ong đến tìm mật.','Ông dạy em cách nhổ cỏ, bắt sâu và vun gốc cho cây thêm khỏe.','Nhờ vườn rau của ông, bữa cơm nhà em lúc nào cũng có món rau tươi ngon.'],g:{}},
 {id:'v3h',lang:'vi',t:'Giờ ra chơi',p:['Tiếng trống ra chơi vừa vang lên, các bạn học sinh ùa ra sân như đàn chim nhỏ.','Dưới gốc phượng, mấy bạn gái đang chơi nhảy dây, mái tóc tung bay theo nhịp.','Phía bên kia, các bạn trai say sưa đá cầu, tiếng cười giòn tan khắp sân.','Một nhóm bạn khác ngồi trên ghế đá, chăm chú đọc những cuốn truyện mượn ở thư viện.','Giờ ra chơi tuy ngắn nhưng giúp chúng em thấy thoải mái để học tốt hơn.'],g:{}}
 ];
+window.CN3=`
+Tự nhiên và công nghệ|Đối tượng nào sau đây là sản phẩm công nghệ?|Cái quạt điện|Cây xoài|Con mèo|Dòng sông
+Tự nhiên và công nghệ|Đối tượng nào sau đây thuộc về tự nhiên?|Mặt trời|Ti vi|Xe đạp|Bóng đèn
+Tự nhiên và công nghệ|Đối tượng nào do con người làm ra?|Cái bàn học|Ngọn núi|Cây tre|Đám mây
+Tự nhiên và công nghệ|Sản phẩm công nghệ được tạo ra để làm gì?|Phục vụ nhu cầu của con người|Thay thế cây xanh|Làm ô nhiễm môi trường|Không có tác dụng gì
+Tự nhiên và công nghệ|Việc làm nào giúp giữ gìn sản phẩm công nghệ trong gia đình?|Dùng đúng cách, lau chùi sạch sẽ|Đập phá khi không thích|Để đồ dùng điện dưới mưa|Cho em bé nghịch ổ điện
+Tự nhiên và công nghệ|Việc làm nào giúp bảo vệ môi trường tự nhiên?|Trồng và chăm sóc cây xanh|Chặt phá rừng|Vứt rác xuống sông|Đốt rác bừa bãi
+Sử dụng đèn học|Đèn học dùng để làm gì?|Chiếu sáng khi học bài|Làm mát phòng|Phát ra âm thanh|Nấu chín thức ăn
+Sử dụng đèn học|Bộ phận nào của đèn học phát ra ánh sáng?|Bóng đèn|Đế đèn|Thân đèn|Dây nguồn
+Sử dụng đèn học|Bộ phận nào giúp đèn học đứng vững trên bàn?|Đế đèn|Bóng đèn|Chụp đèn|Công tắc
+Sử dụng đèn học|Bộ phận nào dùng để bật, tắt đèn học?|Công tắc|Chụp đèn|Đế đèn|Bóng đèn
+Sử dụng đèn học|Việc làm nào là sử dụng đèn học an toàn?|Không chạm tay vào bóng đèn đang sáng|Dùng tay ướt cắm điện|Nhìn thẳng vào bóng đèn|Kéo dây điện để rút phích
+Sử dụng đèn học|Nên đặt đèn học ở vị trí nào khi em viết bằng tay phải?|Phía bên trái|Phía bên phải|Sau lưng|Dưới gầm bàn
+Sử dụng đèn học|Khi không sử dụng đèn học nữa, em nên làm gì?|Tắt đèn để tiết kiệm điện|Để đèn sáng cả đêm|Đặt đèn lên giường|Lấy khăn trùm lên đèn
+Sử dụng quạt điện|Quạt điện dùng để làm gì?|Tạo ra gió làm mát|Chiếu sáng|Phát chương trình ti vi|Sưởi ấm
+Sử dụng quạt điện|Bộ phận nào của quạt điện quay để tạo ra gió?|Cánh quạt|Đế quạt|Thân quạt|Dây nguồn
+Sử dụng quạt điện|Bộ phận nào bao quanh cánh quạt để bảo vệ an toàn?|Lồng quạt|Đế quạt|Nút bấm|Phích cắm
+Sử dụng quạt điện|Các nút trên thân quạt dùng để làm gì?|Bật, tắt và chọn tốc độ gió|Đổi màu quạt|Phát nhạc|Làm sáng phòng
+Sử dụng quạt điện|Việc làm nào KHÔNG an toàn khi dùng quạt điện?|Cho ngón tay vào lồng quạt|Bật số gió nhỏ|Đặt quạt chắc chắn|Tắt quạt khi ra ngoài
+Sử dụng quạt điện|Khi dùng quạt điện, em nên làm gì?|Để quạt cách người một khoảng vừa phải|Ngồi sát cánh quạt|Để quạt thổi thẳng vào người khi đang ra mồ hôi nhiều|Dùng khăn che lồng quạt
+Sử dụng máy thu thanh|Máy thu thanh (radio) dùng để làm gì?|Nghe các chương trình phát thanh|Xem phim có hình ảnh|Làm mát phòng|Chiếu sáng
+Sử dụng máy thu thanh|Bộ phận nào của máy thu thanh phát ra âm thanh?|Loa|Ăng-ten|Nút chỉnh âm lượng|Nút chọn kênh
+Sử dụng máy thu thanh|Bộ phận nào giúp máy thu thanh thu được sóng?|Ăng-ten|Loa|Vỏ máy|Nút bật tắt
+Sử dụng máy thu thanh|Muốn nghe to hơn hoặc nhỏ hơn, em dùng nút nào?|Nút chỉnh âm lượng|Nút chọn kênh|Ăng-ten|Nút tắt máy
+Sử dụng máy thu thanh|Đài Tiếng nói Việt Nam phát chương trình qua phương tiện nào là chủ yếu?|Máy thu thanh|Quạt điện|Đèn học|Nồi cơm điện
+Sử dụng máy thu hình|Máy thu hình (ti vi) giúp em làm gì?|Xem chương trình có hình ảnh và âm thanh|Chỉ nghe được âm thanh|Làm mát phòng|Nấu cơm
+Sử dụng máy thu hình|Để chọn kênh, bật tắt ti vi từ xa, em dùng gì?|Điều khiển từ xa|Ăng-ten|Ổ cắm điện|Loa
+Sử dụng máy thu hình|Khi xem ti vi, em nên ngồi như thế nào?|Ngồi cách xa màn hình, ngay ngắn|Ngồi sát màn hình|Nằm xem trong bóng tối|Xem liên tục nhiều giờ
+Sử dụng máy thu hình|Em nên xem ti vi như thế nào để bảo vệ mắt?|Xem vừa đủ thời gian, nghỉ ngơi hợp lí|Xem cả ngày|Xem khi tắt hết đèn|Dí sát mắt vào màn hình
+Sử dụng máy thu hình|Chương trình nào phù hợp với học sinh lớp 3?|Chương trình thiếu nhi, khoa học|Phim kinh dị|Chương trình người lớn khuya|Phim bạo lực
+An toàn với môi trường công nghệ|Việc làm nào có thể gây nguy hiểm về điện?|Chọc vật kim loại vào ổ điện|Tắt đèn khi ra khỏi phòng|Nhờ người lớn sửa đồ điện|Lau khô tay trước khi cắm điện
+An toàn với môi trường công nghệ|Khi thấy dây điện bị hở, em nên làm gì?|Không chạm vào, báo người lớn|Cầm lên xem thử|Lấy tay quấn lại|Kéo mạnh dây ra
+An toàn với môi trường công nghệ|Đồ dùng nào trong bếp có thể gây bỏng?|Nồi cơm điện đang nấu|Cái thìa nhựa|Cuốn sách|Gối ôm
+An toàn với môi trường công nghệ|Đồ dùng nào có thể gây đứt tay nếu dùng không cẩn thận?|Dao, kéo|Gối|Quyển vở|Bút chì màu
+An toàn với môi trường công nghệ|Khi bị điện giật, người xung quanh cần làm gì trước tiên?|Ngắt nguồn điện, gọi người lớn|Kéo tay người bị điện giật|Đổ nước vào người đó|Đứng xem
+An toàn với môi trường công nghệ|Em nên làm gì để tiết kiệm điện trong gia đình?|Tắt thiết bị điện khi không dùng|Bật tất cả đèn cả ngày|Mở tủ lạnh liên tục|Để ti vi bật khi đi ngủ
+`;

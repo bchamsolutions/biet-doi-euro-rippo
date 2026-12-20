@@ -141,7 +141,7 @@ const IDS=Object.keys(KIDS);
 const base=id=>(KIDS[id]&&KIDS[id].same)||id;
 const FOCUS={5:'Unit 9: Our outdoor activities',3:'Unit 10: Break time activities',1:'Unit 8: In the park'};
 const SUBJ={en:{n:'Tiếng Anh',ic:'ABC',c:'#2448d8'},ma:{n:'Toán',ic:'1+2',c:'#f07b12'},vi:{n:'Tiếng Việt',ic:'Aa',c:'#d6336c'},sc:{n:'Khoa học',n1:'Tự nhiên & Xã hội',ic:'leaf',c:'#14935a'},hg:{n:'Lịch sử & Địa lý',ic:'globe',c:'#7048e8'},ti:{n:'Tin học',ic:'</>',c:'#0b7285'},cn:{n:'Công nghệ',ic:'gear',c:'#5c6b7a'}};
-const subjFor=g=>g===1?['en','ma','vi','sc']:g===3?['en','ma','vi','sc','ti']:['en','ma','vi','sc','hg','ti','cn'];
+const subjFor=g=>g===1?['en','ma','vi','sc']:g===3?['en','ma','vi','sc','ti','cn']:['en','ma','vi','sc','hg','ti','cn'];
 const sName=(s,g)=>(g<=3&&SUBJ[s].n1)||SUBJ[s].n;
 
 /* ---------- Ngân hàng câu hỏi ---------- */
@@ -313,7 +313,7 @@ Thế giới|Châu lục rộng lớn nhất thế giới là:|Châu Á|Châu Â
 Thế giới|Đại dương lớn nhất thế giới là:|Thái Bình Dương|Đại Tây Dương|Ấn Độ Dương|Bắc Băng Dương
 Thế giới|Việt Nam gia nhập ASEAN năm nào?|1995|1975|1986|2007`);
 
-const VI3=bank(window.VI3||''),SC3=bank(window.SC3||''),TI3=bank(window.TI3||'');
+const VI3=bank(window.VI3||''),SC3=bank(window.SC3||''),TI3=bank(window.TI3||''),CN3=bank(window.CN3||'');
 const READ={3:(window.READ3||[]).slice(),5:[
 {id:'v5a',lang:'vi',t:'Mùa xuân trên quê hương',p:['Mùa xuân về, cây cối đâm chồi nảy lộc.','Những cành đào trước ngõ bắt đầu hé nụ hồng tươi.','Trên cánh đồng, lúa non xanh mướt trải dài tít tắp.','Đàn chim én chao liệng trên bầu trời trong xanh.','Ai nấy đều rộn ràng chuẩn bị đón Tết.'],g:{}},
 {id:'v5b',lang:'vi',t:'Người thầy của em',p:['Thầy giáo chủ nhiệm của em năm nay đã gần năm mươi tuổi.','Mái tóc thầy đã điểm bạc nhưng giọng giảng bài vẫn ấm áp.','Mỗi khi bạn nào chưa hiểu bài, thầy lại kiên nhẫn giảng lại.','Thầy luôn dặn chúng em phải sống trung thực và biết yêu thương.','Em rất kính trọng và biết ơn thầy.'],g:{}},
@@ -419,7 +419,29 @@ const pd=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const dd=k=>{const d=pd(k);return d.getDate()+'/'+(d.getMonth()+1)};
 const wd=k=>['CN','T2','T3','T4','T5','T6','T7'][pd(k).getDay()];
 const dayDiff=k=>Math.round((pd(k)-pd(today()))/864e5);
-EXAMS.trump=EXAMS.trump||[];PLAN.trump=PLAN.trump||{};
+EXAMS.trump=[
+['2026-12-21','2026-12-25','Tiếng Anh – Nói','theo lịch lớp'],['2026-12-28','2026-12-28','Tin học – Lý thuyết','7:30'],
+['2026-12-29','2026-12-29','Tiếng Anh – Nghe, đọc, viết','9:15'],['2026-12-30','2026-12-30','Công nghệ','7:30'],
+['2026-12-30','2026-12-31','Tiếng Việt – Đọc thành tiếng','7:30'],['2027-01-04','2027-01-04','Toán','7:30'],
+['2027-01-05','2027-01-05','Tiếng Việt – Đọc hiểu','7:30'],['2027-01-05','2027-01-05','Tiếng Việt – Viết','9:15']];
+PLAN.trump={
+'2026-12-20':['unit','readen','en','note:Tập nói tiếng Anh: giới thiệu tên, tuổi, sở thích, bạn bè (thi nói từ 21/12)'],
+'2026-12-21':['readen','unit','ti'],
+'2026-12-22':['readen','en','ma'],
+'2026-12-23':['ti','en','vi'],
+'2026-12-24':['ti','cn','readvi'],
+'2026-12-25':['ti','cn','en'],
+'2026-12-26':['ti','en','readvi','note:Ôn kĩ Tin học: chuột, bàn phím, an toàn khi dùng máy tính'],
+'2026-12-27':['ti','en','cn','note:Mai 7:30 thi Tin học lý thuyết, tối ngủ sớm'],
+'2026-12-28':['en','unit','readen','note:Mai 9:15 thi Tiếng Anh nghe, đọc, viết'],
+'2026-12-29':['cn','readvi','vi','note:Mai 7:30 thi Công nghệ; đọc thành tiếng 30–31/12'],
+'2026-12-30':['readvi','vi','ma'],
+'2026-12-31':['readvi','ma','vi'],
+'2027-01-01':['ma','vi','readvi'],
+'2027-01-02':['ma','vi','sc'],
+'2027-01-03':['ma','vi','note:Mai 7:30 thi Toán, chuẩn bị bút thước'],
+'2027-01-04':['vi','readvi','note:Mai thi Tiếng Việt: Đọc hiểu 7:30, Viết 9:15'],
+'2027-01-05':['vi']};
 const PLBL={readvi:'Đọc thành tiếng',readen:'Luyện đọc – nói tiếng Anh',unit:'Bài tuần này (Tiếng Anh)'};
 const pLabel=(x,g)=>x.startsWith('note:')?x.slice(5):x.startsWith('tv1:')?tv1Name(+x.slice(4)):x.startsWith('hw:')?'Bài cô giao: '+((hwOf(x.slice(3))||{}).title||''):PLBL[x]||sName(x,g);
 const hName=(x,g)=>x==='mix'?'Trộn các môn':x==='unit'?'Bài tuần này':x==='race'?'Thi đua':x.startsWith('tv1:')?'Tiếng Việt '+tv1Name(+x.slice(4)):x.startsWith('hw:')?'Bài cô giao – '+((hwOf(x.split(':')[1])||{}).title||''):SUBJ[x]?sName(x,g):x;
@@ -586,7 +608,7 @@ function genVI(g){
   if(k===2){const w=pick(VI1_PIC);return mc({s:'vi',t:'Nhìn hình, chọn chữ',q:'Đây là gì?',pic:esc(w[0]),ok:w[1],bad:VI1_PIC.map(x=>x[1])})}
   const s=pick(VI1_SENT),n=s.split(' ').length;return numQ({s:'vi',t:'Đếm tiếng',q:`Câu "${s}" có mấy tiếng?`,v:n,bad:[n-1,n+1,n+2]});
 }
-function gen(s,g){if(s==='unit')return genEN(g,FOCUS[g]);if(s==='en')return genEN(g);if(s==='ma')return genMA(g);if(s==='vi')return genVI(g);if(s==='sc')return fromBank(g===1?SC1:g===3?SC3:SC5,'sc');if(s==='ti')return fromBank(g===3?TI3:TI5,'ti');if(s==='cn')return fromBank(CN5,'cn');return fromBank(HG5,'hg')}
+function gen(s,g){if(s==='unit')return genEN(g,FOCUS[g]);if(s==='en')return genEN(g);if(s==='ma')return genMA(g);if(s==='vi')return genVI(g);if(s==='sc')return fromBank(g===1?SC1:g===3?SC3:SC5,'sc');if(s==='ti')return fromBank(g===3?TI3:TI5,'ti');if(s==='cn')return fromBank(g===3?CN3:CN5,'cn');return fromBank(HG5,'hg')}
 const qKey=q=>q.q+'|'+(q.ok||q.target)+'|'+(q.pic||'')+'|'+(q.say||'');
 function pickSet(fn,n,kid){const out=[],seen=new Set(),k=kid&&st.kids[kid],old=new Set(k&&k.seen||[]);let tries=0;while(out.length<n&&tries<400){tries++;const q=fn();const key=qKey(q);if(seen.has(key))continue;if(old.has(key)&&tries<320)continue;seen.add(key);out.push(q)}
   if(k)k.seen=[...seen].concat((k.seen||[]).filter(x=>!seen.has(x))).slice(0,250);return out}
