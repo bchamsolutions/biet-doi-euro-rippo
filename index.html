@@ -314,7 +314,7 @@ Thế giới|Châu lục rộng lớn nhất thế giới là:|Châu Á|Châu Â
 Thế giới|Đại dương lớn nhất thế giới là:|Thái Bình Dương|Đại Tây Dương|Ấn Độ Dương|Bắc Băng Dương
 Thế giới|Việt Nam gia nhập ASEAN năm nào?|1995|1975|1986|2007`);
 
-const VI3=bank(window.VI3||''),SC3=bank(window.SC3||''),TI3=bank(window.TI3||''),CN3=bank(window.CN3||'');
+const VI3=bank(window.VI3||''),SC3=bank(window.SC3||'').filter(r=>['Gia đình','Trường học','Cộng đồng địa phương'].includes(r[0])),TI3=bank(window.TI3||''),CN3=bank(window.CN3||'');
 const READ={3:(window.READ3||[]).slice(),5:[
 {id:'v5a',lang:'vi',t:'Mùa xuân trên quê hương',p:['Mùa xuân về, cây cối đâm chồi nảy lộc.','Những cành đào trước ngõ bắt đầu hé nụ hồng tươi.','Trên cánh đồng, lúa non xanh mướt trải dài tít tắp.','Đàn chim én chao liệng trên bầu trời trong xanh.','Ai nấy đều rộn ràng chuẩn bị đón Tết.'],g:{}},
 {id:'v5b',lang:'vi',t:'Người thầy của em',p:['Thầy giáo chủ nhiệm của em năm nay đã gần năm mươi tuổi.','Mái tóc thầy đã điểm bạc nhưng giọng giảng bài vẫn ấm áp.','Mỗi khi bạn nào chưa hiểu bài, thầy lại kiên nhẫn giảng lại.','Thầy luôn dặn chúng em phải sống trung thực và biết yêu thương.','Em rất kính trọng và biết ơn thầy.'],g:{}},
@@ -548,7 +548,7 @@ function genMA3(){
   if(k===0){const a=R(8)+2,b=R(9)+2;return numQ({s:T,t:'Bảng nhân',q:`${a} × ${b} = ?`,say:`${a} nhân ${b} bằng mấy?`,v:a*b,bad:[a*b+a,a*b-a,a*b+b,a*b+1].filter(x=>x>0&&x!==a*b)})}
   if(k===1){const a=R(8)+2,b=R(9)+2;return numQ({s:T,t:'Bảng chia',q:`${a*b} : ${a} = ?`,say:`${a*b} chia ${a} bằng mấy?`,v:b,bad:[b+1,b-1,b+2,a].filter(x=>x>0&&x!==b)})}
   if(k===2){const b=R(8)+2,a=b<=3?R(200)+100:R(90)+10;const v=a*b;return numQ({s:T,t:'Nhân với số có một chữ số',q:`${a} × ${b} = ?`,v,bad:[v+10,v-10,v+b,a*(b+1)].filter(x=>x>0&&x!==v),ex:`${a} × ${b} = ${v}`})}
-  if(k===3){const b=R(8)+2,q=R(90)+10,dv=R(3)?0:R(b-1)+1,a=q*b+dv;
+  if(k===3){const b=R(8)+2,lo=Math.ceil(100/b),hi=Math.floor((999-b)/b),q=R(4)?lo+R(hi-lo+1):R(90)+10,dv=R(3)?0:R(b-1)+1,a=q*b+dv;
     if(!dv)return numQ({s:T,t:'Chia cho số có một chữ số',q:`${a} : ${b} = ?`,v:q,bad:[q+1,q-1,q+10,q-10].filter(x=>x>0&&x!==q),ex:`${a} : ${b} = ${q}`});
     return numQ({s:T,t:'Phép chia có dư',q:`${a} : ${b} được thương là ${q}, số dư là bao nhiêu?`,v:dv,bad:[0,dv+1,b,dv===1?2:dv-1].filter(x=>x!==dv&&x>=0),ex:`${a} = ${q} × ${b} + ${dv}. Số dư luôn bé hơn số chia ${b}.`})}
   if(k===4){const a=R(9)+2,n=R(7)+2;return R(2)?numQ({s:T,t:'Gấp một số lên nhiều lần',q:`Gấp ${a} lên ${n} lần được bao nhiêu?`,v:a*n,bad:[a+n,a*n+a,a*n-1].filter(x=>x!==a*n),ex:`${a} × ${n} = ${a*n}`}):numQ({s:T,t:'Giảm một số đi nhiều lần',q:`Giảm ${a*n} đi ${n} lần được bao nhiêu?`,v:a,bad:[a*n-n,a+1,a*n+n].filter(x=>x>0&&x!==a),ex:`${a*n} : ${n} = ${a}`})}

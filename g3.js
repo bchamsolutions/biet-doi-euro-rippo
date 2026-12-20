@@ -275,6 +275,12 @@ Chính tả|Từ nào viết đúng chính tả?|suy nghĩ|suy nghỉ|xuy nghĩ|
 Đọc hiểu thành ngữ|Câu "Ăn quả nhớ kẻ trồng cây" nói về điều gì?|Lòng biết ơn|Chăm trồng cây|Ăn nhiều hoa quả|Tiết kiệm thức ăn
 `;
 window.SC3=`
+Cộng đồng địa phương|Vì sao chúng ta cần kính trọng người lao động?|Vì họ làm ra của cải, phục vụ mọi người|Vì họ mặc quần áo đẹp|Vì họ ít khi làm việc|Vì họ không cần học
+Cộng đồng địa phương|Việc làm nào thể hiện sự biết ơn bác lao công?|Bỏ rác đúng nơi quy định|Vứt rác ra sân trường|Giẫm lên chỗ vừa quét|Trêu đùa bác lao công
+Cộng đồng địa phương|Bác nông dân làm ra sản phẩm nào?|Lúa gạo, rau củ|Quần áo may sẵn|Xe đạp|Máy tính
+Cộng đồng địa phương|Làm việc chăm chỉ mang lại điều gì?|Công việc tốt, cuộc sống ấm no|Bị mọi người chê cười|Mất nhiều bạn bè|Không có lợi ích gì
+Gia đình|Kỉ niệm đáng nhớ của gia đình thường gắn với dịp nào?|Sinh nhật, ngày Tết, chuyến đi chơi|Ngày em bị ốm|Lúc em làm vỡ đồ|Khi cả nhà cãi nhau
+Gia đình|Khi kể về kỉ niệm của gia đình, em nên nói về điều gì?|Thời gian, địa điểm, cảm xúc của em|Chỉ nói tên đồ vật|Chỉ nói giá tiền|Không cần kể gì
 Gia đình|Ông bà nội là bố mẹ của ai?|Bố|Mẹ|Cậu|Dì
 Gia đình|Ông bà ngoại là bố mẹ của ai?|Mẹ|Bố|Chú|Cô
 Gia đình|Em trai của bố, em gọi là gì?|Chú|Cậu|Dì|Mợ
