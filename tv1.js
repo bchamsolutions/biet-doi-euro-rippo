@@ -1,4 +1,4 @@
-/* Tiếng Việt 1 – Kết nối tri thức với cuộc sống, tập 1: các bài vần 61–75.
+/* Tiếng Việt 1 – Kết nối tri thức với cuộc sống, tập 1: các bài vần 61–76.
    Từ ngữ và câu do app soạn để luyện đúng vần của từng bài (không chép sách).
    v: vần -> các từ chứa vần (app tự tìm tiếng chứa vần trong cụm từ). s: câu đọc. */
 window.TV1L=[
@@ -25,5 +25,7 @@ window.TV1L=[
 {n:73,v:{ươn:['khu vườn','con lươn','vươn vai','con vượn','sườn đồi','mượn sách'],ương:['con đường','cái giường','tấm gương','mùi hương','hạt sương','trường học']},
  s:['Bé vươn vai thức dậy.','Con đường đến trường thật đẹp.','Ông trồng rau trong vườn.','Hạt sương đọng trên lá.']},
 {n:74,v:{oa:['bông hoa','toà nhà','chìa khoá','toa tàu','hoạ sĩ','cười xoà'],oe:['mạnh khoẻ','váy xoè','chích choè','đỏ hoe','tròn xoe']},
- s:['Bông hoa nở đỏ thắm.','Chim chích choè hót vang.','Bé mặc váy xoè đi chơi.','Bé tập thể dục cho khoẻ.']}
+ s:['Bông hoa nở đỏ thắm.','Chim chích choè hót vang.','Bé mặc váy xoè đi chơi.','Bé tập thể dục cho khoẻ.']},
+{n:76,v:{oan:['học toán','cây xoan','liên hoan','ngoan ngoãn','mũi khoan','hoàn thành'],oăn:['tóc xoăn','loăn xoăn','băn khoăn','ngoằn ngoèo','xoắn ốc'],oat:['hoạt hình','soát vé','hoạt bát','đoạt giải','toát mồ hôi'],oăt:['nhọn hoắt','loắt choắt','chỗ ngoặt','thoăn thoắt']},
+ s:['Bé học toán rất ngoan.','Tóc bạn Mai xoăn tít.','Cả nhà xem phim hoạt hình.','Chú sóc chạy thoăn thoắt.','Con đường có nhiều chỗ ngoặt.']}
 ];
