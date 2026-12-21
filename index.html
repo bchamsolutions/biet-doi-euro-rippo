@@ -140,6 +140,7 @@ window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&a.inne
 <script src="lv.js"></script>
 <script src="kho.js"></script>
 <script src="g6.js"></script>
+<script src="hw-g6.js"></script>
 <script src="en-dict.js"></script>
 <script>
 (function(){
@@ -732,6 +733,14 @@ function genMA6(){const T='ma',L=LV||1;
   [3,()=>{const a=R(30)+10,b=R(30)+5,c=R(20)+1,v=a-(b-c);return zQ({s:T,t:'Quy tắc dấu ngoặc',q:`Tính: ${a} − (${b} − ${c})`,v,bad:[a-b-c,a+b-c,v+2*c],ex:`Bỏ ngoặc có dấu "−" đằng trước thì đổi dấu các số hạng: ${a} − ${b} + ${c} = ${nfmt(v)}`})}],
   [3,()=>{const a=R(3)+2,b=R(2)+2,c=R(5)+2,v=a**3*c-b**2;return numQ6({s:T,t:'Biểu thức có lũy thừa',q:`Tính: ${a}³ · ${c} − ${b}²`,v,bad:[a*3*c-b*2,(a**3)*(c-b**2),v+b].filter(z=>z!==v),ex:`${a}³ = ${a**3}; ${b}² = ${b**2}; ${a**3} · ${c} − ${b**2} = ${v}`})}],
   [3,()=>{const t=-(R(8)+2),u=R(10)+3,v=t+u;return zQ({s:T,t:'Số nguyên trong thực tế',q:`Buổi sáng nhiệt độ ở Sa Pa là ${nfmt(t)} °C. Buổi trưa tăng thêm ${u} °C. Nhiệt độ buổi trưa là bao nhiêu °C?`,v,bad:[t-u,-v,u],ex:`${nfmt(t)} + ${u} = ${nfmt(v)} (°C)`})}],
+  [1,()=>{const F=[['Hình chữ nhật',2],['Hình vuông',4],['Tam giác đều',3],['Hình thoi',2],['Hình thang cân',1],['Hình bình hành',0]],f=pick(F);return mc({s:T,t:'Trục đối xứng',q:`${f[0]} có bao nhiêu trục đối xứng?`,ok:String(f[1]),bad:['0','1','2','3','4','6'].filter(x=>x!==String(f[1])),ex:'Hình chữ nhật 2, hình vuông 4, tam giác đều 3, hình thoi 2, hình thang cân 1, hình bình hành không có trục đối xứng. Hình tròn có vô số trục.'})}],
+  [1,()=>{const Y='AHMOTUVWXY',N='FGJLNPQRSZ',ok=pick(Y.split(''));return mc({s:T,t:'Trục đối xứng',q:'Chữ cái in hoa nào có trục đối xứng?',ok,bad:shuf(N.split('')).slice(0,3),ex:`Gấp đôi chữ ${ok} theo một đường thẳng thì hai nửa trùng nhau.`})}],
+  [2,()=>{const t=pick([['Hình bình hành','có'],['Hình chữ nhật','có'],['Hình thoi','có'],['Hình vuông','có'],['Lục giác đều','có'],['Tam giác đều','không có'],['Hình thang cân','không có']]);return mc({s:T,t:'Tâm đối xứng',q:`${t[0]} ${'có tâm đối xứng không?'}`,ok:t[1]==='có'?'Có, là giao điểm hai đường chéo':'Không có tâm đối xứng',bad:[t[1]==='có'?'Không có tâm đối xứng':'Có, là giao điểm hai đường chéo','Có, là một đỉnh của hình','Có, là trung điểm một cạnh'],ex:'Hình bình hành, chữ nhật, thoi, vuông, lục giác đều có tâm đối xứng (giao hai đường chéo). Tam giác đều và hình thang cân không có.'})}],
+  [2,()=>{const p=pick([5,7,11,13]);return mc({s:T,t:'Ước của số nguyên',q:`Tập hợp các ước của ${p} trong tập số nguyên Z là:`,ok:`{−${p}; −1; 1; ${p}}`,bad:[`{1; ${p}}`,`{−1; 1}`,`{0; 1; ${p}}`],ex:'Mỗi ước dương đều có một ước âm tương ứng.'})}],
+  [2,()=>{const a=-(R(6)+2),b=R(5)+1,L=[];for(let x=a+1;x<b;x++)L.push(x);const f=v=>'{'+v.map(nfmt).join('; ')+'}';const ok=f(L);return mc({s:T,t:'Tập hợp số nguyên',q:`Liệt kê A = {x ∈ Z | ${nfmt(a)} < x < ${b}}`,ok,bad:[f(L.concat(b)),f([a].concat(L)),f(L.filter(x=>x>=0))].filter(x=>x!==ok),ex:'Dấu < không lấy hai đầu mút. x ∈ Z nên lấy cả số âm và số 0.'})}],
+  [3,()=>{const a=R(6)+10,b=R(4)+8,c=R(3)+4,p=pick([20000,25000,30000]),S=a*b-c*c;return numQ6({s:T,t:'Diện tích và chi phí',q:`Sân hình chữ nhật dài ${a} m, rộng ${b} m. Giữa sân có bồn hoa hình vuông cạnh ${c} m. Phần còn lại lát gạch giá ${p/1000} nghìn đồng/m². Hỏi lát hết bao nhiêu nghìn đồng?`,v:S*p/1000,bad:[a*b*p/1000,(a*b+c*c)*p/1000,2*(a+b)*p/1000],ex:`Diện tích lát = ${a}·${b} − ${c}·${c} = ${S} m²; tiền = ${S} · ${p/1000} = ${S*p/1000} nghìn đồng`})}],
+  [3,()=>{const s=pick([20,25,40,50]),a=pick([4,6,8]),b=pick(s===40?[4,6]:[3,4,5,6]);const n=(a*100/s)*(b*100/s);return numQ6({s:T,t:'Lát gạch',q:`Nền nhà hình chữ nhật dài ${a} m, rộng ${b} m, lát bằng gạch vuông cạnh ${s} cm. Cần bao nhiêu viên gạch?`,v:n,bad:[n/2,n*2,a*b*s],ex:`Diện tích nền ${a*b} m² = ${a*b*10000} cm²; một viên ${s*s} cm² → ${a*b*10000} : ${s*s} = ${n} viên`})}],
+  [3,()=>{const k=pick([3,5,7]);return mc({s:T,t:'Chia hết',q:`Với n ∈ N, (2n + ${1+k}) chia hết cho (2n + 1) khi ${k} chia hết cho (2n + 1). Giá trị n nào thỏa mãn?`,ok:String((k-1)/2),bad:[String(k),String(k+1),String(k+2)],ex:`2n + ${1+k} = (2n + 1) + ${k}. Cần 2n + 1 là ước của ${k}: 2n + 1 ∈ {1; ${k}} → n ∈ {0; ${(k-1)/2}}. Đáp án trong các lựa chọn là n = ${(k-1)/2}.`})}],
   [3,()=>{const a=R(6)+4,b=R(4)+2,h=R(5)+3;return numQ6({s:T,t:'Hình thang cân',q:`Hình thang cân có hai đáy ${a+b} cm và ${a} cm, chiều cao ${h} cm. Diện tích là bao nhiêu cm²?`,v:(2*a+b)*h/2,bad:[(2*a+b)*h,(2*a+b)+h,a*h],ex:`S = (đáy lớn + đáy bé) × cao : 2 = ${(2*a+b)*h/2} cm²`})}]];
   const can=Q.filter(x=>x[0]<=L),top=can.filter(x=>x[0]===L),pool=L>1&&R(10)<6?top:can;let q=null;for(let i=0;i<20&&!q;i++)q=pick(pool)[1]();return q}
 
@@ -1030,7 +1039,7 @@ function render(){
 let newVer=false;
 const updBar=()=>newVer?`<button class="btn" data-a="upd" style="width:100%;margin-bottom:14px;background:#14935a;color:#fff;font-size:20px">🔄 Có bản mới · Bấm để cập nhật</button>`:'';
 function hardUpdate(){const a=$('#app');if(a)a.innerHTML='<div class="panel center"><p class="ti" style="font-size:26px">Đang cập nhật…</p></div>';
-  const fs=[location.pathname,'hw.js','hw-de4.js','tv1.js','hw-en1.js','g3.js','hw-en3.js','lv.js','kho.js','g6.js','en-dict.js','manifest.json','icon-192.png'];
+  const fs=[location.pathname,'hw.js','hw-de4.js','tv1.js','hw-en1.js','g3.js','hw-en3.js','lv.js','kho.js','g6.js','hw-g6.js','en-dict.js','manifest.json','icon-192.png'];
   Promise.all(fs.map(f=>fetch(f,{cache:'reload'}).catch(()=>{}))).then(()=>{try{caches&&caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))}catch(e){}setTimeout(()=>location.reload(),200)})}
 function vHome(){
   if(!loaded)return '<div class="panel center"><p class="ti" style="font-size:28px">Đang mở lớp học…</p><p class="small">Đang tải sao và tiến độ của cả biệt đội.</p></div>';
