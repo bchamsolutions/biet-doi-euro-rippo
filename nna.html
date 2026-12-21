@@ -131,7 +131,16 @@ const mastered=sid=>SUBJ[sid].vocab.filter(v=>(S.srs[vkey(sid,v)]||{}).box>=3).l
 let VOICE=null;
 function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));VOICE=vs.find(v=>/en-US/i.test(v.lang)&&/Samantha|Google US|Jenny|Aria|Natural/i.test(v.name))||vs.find(v=>/en-US/i.test(v.lang))||vs[0]||null}
 if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(t,rate=0.95){return new Promise(res=>{if(!('speechSynthesis'in window))return res();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[’]/g,"'"));u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=rate;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)})}
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let ttsUnlocked=false;
+function unlockTTS(){if(ttsUnlocked||!window.speechSynthesis)return;ttsUnlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';speechSynthesis.speak(u)}catch(e){}}
+['touchend','click'].forEach(ev=>document.addEventListener(ev,unlockTTS,{capture:true,passive:true}));
+function speak(t,rate=0.95){return new Promise(res=>{const ss=window.speechSynthesis;if(!ss){toast('Trình duyệt không hỗ trợ đọc. Mở bằng Safari hoặc Chrome.');return res()}
+  if(!VOICE)pickVoice();
+  const go=()=>{const u=new SpeechSynthesisUtterance(t.replace(/[’]/g,"'"));u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=IOS?Math.min(1,rate*1.05):rate;u.volume=1;
+    let done=false;const fin=()=>{if(!done){done=true;clearTimeout(to);res()}};u.onend=u.onerror=fin;
+    const to=setTimeout(fin,2500+t.length*110/rate);ss.speak(u);if(ss.paused)ss.resume()};
+  if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,150)}else go()})}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function listen(){return new Promise((res,rej)=>{if(!SR)return rej('Trình duyệt chưa hỗ trợ mic. Dùng Chrome hoặc Safari.');const r=new SR();r.lang='en-US';r.interimResults=false;r.maxAlternatives=3;let got='';
   r.onresult=e=>{got=e.results[0][0].transcript};r.onerror=e=>rej(e.error==='not-allowed'?'Chưa cho phép dùng micro.':'Không nghe rõ, thử lại.');r.onend=()=>got?res(got):rej('Không nghe thấy gì, thử lại.');r.start()})}
@@ -148,7 +157,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 // ---------- Điều hướng ----------
 let stack=[];
 function go(fn,title){stack.push([fn,title]);run()}
-function run(){const [fn,title]=stack[stack.length-1];$('#ttl').textContent=title;$('#back').hidden=stack.length<2;speechSynthesis&&speechSynthesis.cancel();window.scrollTo(0,0);fn()}
+function run(){const [fn,title]=stack[stack.length-1];$('#ttl').textContent=title;$('#back').hidden=stack.length<2;window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)&&speechSynthesis.cancel();window.scrollTo(0,0);fn()}
 $('#back').onclick=()=>{if(stack.length>1){stack.pop();run()}};
 
 // ---------- Kế hoạch ngày ----------
@@ -239,8 +248,10 @@ function vFlash(sids){let q=dueCards(sids).slice(0,20),i=0,flip=false,dir=0;
     app.innerHTML=`<div class="mute">${i+1}/${q.length} · ${SUBJ[sid].name} · ${dir?'Việt → Anh':'Anh → Việt'}</div>
     <div class="card flash" id="fc">${!flip?(dir?`<div class="w" style="font-size:24px">${esc(v[3])}</div><div class="mute">Nhớ từ tiếng Anh rồi chạm để lật</div>`:`<div class="w">${esc(v[0])}</div><div class="ipa">${esc(v[2])}</div><div class="mute">Chạm để xem nghĩa</div>`)
       :`<div class="w">${esc(v[0])}</div><div class="ipa">${esc(v[1])} ${esc(v[2])}</div><div style="font-size:20px;margin:6px 0"><b>${esc(v[3])}</b></div><div class="mute"><i>${esc(v[4])}</i></div>`}</div>
-    <div class="row">${sayBtn(v[0])} ${v[4]?`<button class="btn s" data-say="${esc(v[4])}">🔊 Câu ví dụ</button>`:''}<span class="sp"></span>
-    ${flip?`<button class="btn" id="no">Chưa nhớ</button><button class="btn p" id="ok">Nhớ rồi</button>`:`<button class="btn p" id="fp">Lật thẻ</button>`}</div>`;
+    <div class="row"><button class="btn s" data-say="${esc(v[0])}">🔊 Nghe từ</button><button class="btn s" data-say="${esc(v[0])}" data-rate="0.6">🐢 Chậm</button>${v[4]?`<button class="btn s" data-say="${esc(v[4])}">🔊 Câu ví dụ</button>`:''}</div>
+    <div class="row" style="margin-top:10px">${flip?`<button class="btn sp" id="no">Chưa nhớ</button><button class="btn p sp" id="ok">Nhớ rồi</button>`:`<button class="btn p sp" id="fp">Lật thẻ</button>`}</div>
+    ${IOS&&!localStorage.getItem('nna-ioshint')?`<div class="note" style="margin-top:12px">Không nghe tiếng? Tắt <b>chế độ im lặng</b> của iPhone: gạt nút bên hông (không còn vạch cam), hoặc trên iPhone 15/16 vuốt mở Trung tâm điều khiển → tắt biểu tượng chuông gạch chéo. Rồi tăng âm lượng. <button class="btn s" id="hint">Đã hiểu</button></div>`:''}`;
+    if($('#hint'))$('#hint').onclick=()=>{localStorage.setItem('nna-ioshint',1);$('#hint').parentNode.remove()};
     if(!dir&&!flip)speak(v[0]);
     const f=()=>{flip=true;draw();if(dir)speak(v[0])};$('#fc').onclick=()=>{if(!flip)f()};if($('#fp'))$('#fp').onclick=f;
     if(flip){$('#ok').onclick=()=>{grade(sid,v,1);i++;flip=false;draw()};$('#no').onclick=()=>{grade(sid,v,0);q.push(q[i]);i++;flip=false;draw()}}};
