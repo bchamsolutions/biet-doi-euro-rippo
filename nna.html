@@ -76,6 +76,7 @@ iframe{width:100%;height:80px;border:0;border-radius:10px;background:var(--soft)
 <main id="app"></main>
 <script src="nna-writing.js"></script>
 <script src="nna-ext.js"></script>
+<script src="nna-book.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), app=$('#app');
@@ -85,11 +86,27 @@ const dayNum=s=>Math.round(new Date(s+'T00:00:00')/864e5);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // ---------- Dữ liệu ----------
-const W=NNA.writing, X=NNA.writingExtra;
-W.lessons=W.lessons.concat(X.lessons); W.quiz=W.quiz.concat(X.quiz); W.tasks=W.tasks.concat(X.tasks);
-{const seen=new Set(W.vocab.map(v=>v[0].toLowerCase()));X.vocab.forEach(v=>{if(!seen.has(v[0].toLowerCase())){seen.add(v[0].toLowerCase());W.vocab.push(v)}})}
+// Ưu tiên nội dung trích từ giáo trình của trường (NNA.book); nội dung chung chỉ dùng khi chưa có sách.
+const BK=NNA.book||{};
+const W=NNA.writing;
+W.lessons.forEach(l=>l.unit=0);W.vocab.forEach(v=>v[5]=0);
+function addBook(o,b,replace){if(!b)return;o.fromBook=true;delete o.note;
+  if(replace){o.lessons=[];o.vocab=[];o.quiz=[]}
+  o.units=(o.units||[]).concat(b.units||[]);o.lessons=o.lessons.concat(b.lessons||[]);
+  const seen=new Set(o.vocab.map(v=>v[0].toLowerCase()));(b.vocab||[]).forEach(v=>{if(!seen.has(v[0].toLowerCase())){seen.add(v[0].toLowerCase());o.vocab.push(v)}});
+  o.quiz=o.quiz.concat(b.quiz||[]);if(b.fix)o.fix=(o.fix||[]).concat(b.fix);if(b.tasks)o.tasks=(o.tasks||[]).concat(b.tasks);
+  o.exam=b.exam||[];if(b.tracks)o.tracks=b.tracks}
+if(BK.writing){W.units=[{no:0,title:'Đề cương ôn thi của giảng viên'}];addBook(W,BK.writing)}
+else{const X=NNA.writingExtra;W.lessons=W.lessons.concat(X.lessons);W.quiz=W.quiz.concat(X.quiz);W.tasks=W.tasks.concat(X.tasks)}
+addBook(NNA.listening,BK.listening,true);addBook(NNA.reading,BK.reading,true);
+if(BK.listening){NNA.listening.dict=(BK.listening.tracks||[]).flatMap(t=>t.dict||[]);
+  if(BK.listening.speak)NNA.speaking.qa=NNA.speaking.qa.concat(BK.listening.speak);
+  NNA.speaking.note='Card 1–3 là bài thi nói của chị. Kỹ năng nói, phát âm và từ vựng theo giáo trình nằm ở môn Listening 1 (cùng sách).'}
 NNA.listening.dict=NNA.listening.dict.concat(NNA.speaking.cards.flatMap(c=>c.lines.map(l=>l[1])).filter(s=>s.split(' ').length>=5));
 const SUBJ={writing:W,listening:NNA.listening,speaking:NNA.speaking,reading:NNA.reading};
+for(const k in SUBJ){const o=SUBJ[k];o.lmap={};o.lessons.forEach(l=>o.lmap[l.id]=l)}
+const unitOf=(o,q)=>{const l=o.lmap[q[4]];return l&&l.unit!=null?l.unit:null};
+const UNIT={};
 const PENDING=['writing','listening','speaking'];
 
 // ---------- Lưu tiến độ ----------
@@ -162,8 +179,9 @@ function vHome(){const p=plan(),n=p.filter(x=>x.ok).length,f=focusSubj();
   <div class="grid">${PENDING.map(subjCard).join('')}</div>
   <div class="card" style="margin-top:12px"><b>Lịch thi</b> <span class="mute">– nhập khi trường công bố; 7 ngày trước thi app tự dồn trọng tâm vào môn đó.</span>${examRows}</div>
   <div class="grid">
-   <button class="card subj" data-go="wrong"><span class="ic" style="background:#fbe5e5">📕</span><div><b>Sổ câu sai</b><div class="mute">${Object.keys(S.wrong).length} câu cần làm lại</div></div></button>
+   <button class="card subj" data-go="wrong"><span class="ic" style="background:#fbe5e5">📕</span><div><b>Sổ câu sai</b><div class="mute">${wrongItems().length} câu cần làm lại</div></div></button>
    <button class="card subj" data-go="flash"><span class="ic" style="background:#fbe7c6">🗂️</span><div><b>Thẻ từ đến hạn</b><div class="mute">${due} thẻ</div></div></button>
+   <button class="card subj" data-go="sync"><span class="ic" style="background:#dfe9ff">🔄</span><div><b>Đồng bộ máy khác</b><div class="mute">${S.lastExport?'Xuất lần cuối: '+S.lastExport:'Chưa xuất lần nào'}</div></div></button>
   </div>
   <h3>Môn đã thi · ôn nền tảng</h3><div class="grid">${subjCard('reading')}</div>
   <h3>Tiến độ 7 ngày</h3><div class="card">${week()}</div>
@@ -173,6 +191,7 @@ function vHome(){const p=plan(),n=p.filter(x=>x.ok).length,f=focusSubj();
   app.querySelectorAll('[data-ex]').forEach(i=>i.onchange=()=>{S.exams[i.dataset.ex]=i.value;save();vHome()});
   app.querySelector('[data-go=wrong]').onclick=()=>go(vWrong,'Sổ câu sai');
   app.querySelector('[data-go=flash]').onclick=()=>go(()=>vFlash(PENDING),'Thẻ từ vựng');
+  app.querySelector('[data-go=sync]').onclick=()=>go(vSync,'Đồng bộ');
 }
 function subjCard(s){const o=SUBJ[s],q=S.qs[s]||{r:0,t:0},m=mastered(s),pct=Math.round(100*m/o.vocab.length);
   return `<button class="card subj" data-s="${s}"><span class="ic" style="background:${o.color}22">${o.icon}</span><div class="sp"><b>${o.name}</b>
@@ -184,24 +203,34 @@ function week(){let h='<div class="row" style="align-items:flex-end;gap:6px">';f
 
 // ---------- Trang môn ----------
 function vSubject(sid,tab){const o=SUBJ[sid];const T=[['learn','Bài học'],['vocab','Từ vựng'],['quiz','Trắc nghiệm']];
-  if(sid==='writing')T.push(['order','Sắp xếp câu'],['fix','Sửa câu cụt'],['write','Viết đoạn']);
+  if(sid==='writing')T.push(['order','Sắp xếp câu'],['fix','Sửa câu'],['write','Viết đoạn']);
   if(sid==='listening')T.push(['audio','Audio giáo trình'],['dict','Nghe chép']);
   if(sid==='speaking')T.push(['cards','Đóng vai Card'],['qa','Hỏi – đáp']);
+  if((o.exam&&o.exam.length)||sid==='speaking')T.push(['exam','Thi thử']);
   tab=tab||'learn';
   app.innerHTML=(o.note?`<div class="note">${esc(o.note)}</div>`:'')+`<div class="tabs">${T.map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div><div id="pane"></div>`;
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{stack[stack.length-1][0]=()=>vSubject(sid,b.dataset.t);run()});
   const P=$('#pane');
-  ({learn:()=>pLearn(P,sid),vocab:()=>pVocab(P,sid),quiz:()=>{P.innerHTML='';vQuiz(sid,null,P)},order:()=>pOrder(P),fix:()=>pFix(P),write:()=>pWrite(P),
-    audio:()=>pAudio(P),dict:()=>vDict(P),cards:()=>vCards(P),qa:()=>vQA(P)})[tab]()}
-function pLearn(P,sid){const o=SUBJ[sid];
-  P.innerHTML=o.lessons.map((l,i)=>`<details class="card lesson" ${i===0?'open':''}><summary><b>${i+1}. ${esc(l.title)}</b></summary>${l.body}
+  ({learn:()=>pLearn(P,sid),vocab:()=>pVocab(P,sid),quiz:()=>pQuiz(P,sid),order:()=>pOrder(P),fix:()=>pFix(P),write:()=>pWrite(P),
+    audio:()=>pAudio(P),dict:()=>vDict(P),cards:()=>vCards(P),qa:()=>vQA(P),exam:()=>pExam(P,sid)})[tab]()}
+const unitName=(o,n)=>{const u=(o.units||[]).find(u=>u.no===n);return u?u.title:'Unit '+n};
+function chips(P,sid,redraw){const o=SUBJ[sid];if(!o.units||o.units.length<2)return '';
+  setTimeout(()=>P.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{UNIT[sid]=b.dataset.un===''?null:+b.dataset.un;redraw()}));
+  return `<div class="tabs">${[['','Tất cả']].concat(o.units.map(u=>[u.no,u.no===0?'Đề cương GV':'Unit '+u.no])).map(([k,l])=>`<button data-un="${k}" class="${String(UNIT[sid]??'')===String(k)?'on':''}">${l}</button>`).join('')}</div>`}
+const inUnit=(sid,u)=>UNIT[sid]==null||u===UNIT[sid];
+function pLearn(P,sid){const o=SUBJ[sid];let last;const ls=o.lessons.filter(l=>inUnit(sid,l.unit));
+  P.innerHTML=chips(P,sid,()=>pLearn(P,sid))+ls.map((l,i)=>{let h='';if(o.units&&l.unit!==last){last=l.unit;h=`<h3>${esc(unitName(o,l.unit))}</h3>`}
+  return h+`<details class="card lesson" ${i===0?'open':''}><summary><b>${esc(l.title)}</b>${l.page?` <span class="tag">tr. ${l.page}</span>`:''}</summary>${l.body}
   ${l.examples&&l.examples.length?'<h4>Ví dụ – bấm 🔊 để nghe</h4>'+l.examples.map(x=>`<div class="ex">${sayBtn(x.replace(/\(.*?\)|\|/g,''))}<span>${esc(x)}</span></div>`).join(''):''}
-  ${o.quiz.some(q=>q[4]===l.id)?`<div style="margin-top:10px"><button class="btn s p" data-l="${l.id}">Làm bài tập bài này</button></div>`:''}</details>`).join('');
+  ${o.quiz.some(q=>q[4]===l.id)?`<div style="margin-top:10px"><button class="btn s p" data-l="${l.id}">Làm bài tập bài này</button></div>`:''}</details>`}).join('');
   P.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>go(()=>vQuiz(sid,b.dataset.l),'Bài tập'))}
-function pVocab(P,sid){const o=SUBJ[sid];
-  P.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn p" id="fl">Học thẻ (${dueCards([sid]).length} đến hạn)</button><span class="mute">Thuộc ${mastered(sid)}/${o.vocab.length}</span></div>
-  <div class="card">${o.vocab.map(v=>{const b=(S.srs[vkey(sid,v)]||{}).box||0;return `<div class="ex">${sayBtn(v[0])}<div class="sp"><b>${esc(v[0])}</b> <span class="mute">${esc(v[1])} ${esc(v[2])}</span> – ${esc(v[3])}<div class="mute"><i>${esc(v[4])}</i></div></div><span class="tag ${b>=3?'done':''}">${b>=3?'thuộc':b?'hộp '+b:'mới'}</span></div>`}).join('')}</div>`;
+function pVocab(P,sid){const o=SUBJ[sid];const vs=o.vocab.filter(v=>inUnit(sid,v[5]??null));
+  P.innerHTML=chips(P,sid,()=>pVocab(P,sid))+`<div class="row" style="margin-bottom:10px"><button class="btn p" id="fl">Học thẻ (${dueCards([sid]).length} đến hạn)</button><span class="mute">Thuộc ${mastered(sid)}/${o.vocab.length}</span></div>
+  <div class="card">${vs.map(v=>{const b=(S.srs[vkey(sid,v)]||{}).box||0;return `<div class="ex">${sayBtn(v[0])}<div class="sp"><b>${esc(v[0])}</b> <span class="mute">${esc(v[1])} ${esc(v[2])}</span> – ${esc(v[3])}<div class="mute"><i>${esc(v[4])}</i></div></div><span class="tag ${b>=3?'done':''}">${b>=3?'thuộc':b?'hộp '+b:'mới'}</span></div>`}).join('')}</div>`;
   $('#fl').onclick=()=>go(()=>vFlash([sid]),'Thẻ · '+o.name)}
+function pQuiz(P,sid){const o=SUBJ[sid];const n=o.quiz.filter(q=>inUnit(sid,unitOf(o,q))).length;
+  P.innerHTML=chips(P,sid,()=>pQuiz(P,sid))+`<div class="mute" style="margin-bottom:6px">${n} câu trong phạm vi đang chọn · mỗi lượt 10 câu, câu từng sai được hỏi lại trước</div><div id="qz"></div>`;
+  vQuiz(sid,null,$('#qz'),UNIT[sid])}
 
 // ---------- Thẻ từ ----------
 function vFlash(sids){let q=dueCards(sids).slice(0,20),i=0,flip=false,dir=0;
@@ -219,7 +248,7 @@ function vFlash(sids){let q=dueCards(sids).slice(0,20),i=0,flip=false,dir=0;
 
 // ---------- Trắc nghiệm ----------
 const qkey=(sid,q)=>sid+'|'+q[0]+'|'+q[1].join('/');
-function vQuiz(sid,lid,host){const o=SUBJ[sid];let pool=o.quiz.filter(q=>!lid||q[4]===lid);
+function vQuiz(sid,lid,host,un){const o=SUBJ[sid];let pool=o.quiz.filter(q=>(!lid||q[4]===lid)&&(un==null||unitOf(o,q)===un));
   const wr=pool.filter(q=>S.wrong[qkey(sid,q)]);pool=shuffle(wr).concat(shuffle(pool.filter(q=>!S.wrong[qkey(sid,q)])));
   const set=pool.slice(0,10);runQuiz(set.map(q=>({sid,q})),host,()=>{if(!lid){D().done['quiz-'+sid]=1;save()}})}
 function runQuiz(items,host,onEnd){const H=host||app;let i=0,ok=0;
@@ -235,7 +264,9 @@ function runQuiz(items,host,onEnd){const H=host||app;let i=0,ok=0;
       $('#fb').innerHTML=`<div class="why">${good?'✅ Đúng.':'❌ Chưa đúng.'} ${esc(q[3]||'')}</div><div class="row" style="margin-top:10px">${full?sayBtn(full):''}<span class="sp"></span><button class="btn p" id="nx">Tiếp ›</button></div>`;
       $('#nx').onclick=()=>{i++;draw()}})};
   draw()}
-function vWrong(){const items=[];for(const sid in SUBJ)SUBJ[sid].quiz.forEach(q=>{if(S.wrong[qkey(sid,q)])items.push({sid,q})});
+function wrongItems(){const items=[],seen=new Set();for(const sid in SUBJ)SUBJ[sid].quiz.forEach(q=>{const k=qkey(sid,q);if(S.wrong[k]&&!seen.has(k)){seen.add(k);items.push({sid,q})}});
+  for(const k in S.exw||{}){if(S.wrong[k]&&!seen.has(k)){seen.add(k);items.push({sid:S.exw[k][0],q:S.exw[k][1]})}}return items}
+function vWrong(){const items=wrongItems();
   if(!items.length){app.innerHTML='<div class="card"><h2>Sổ câu sai đang trống</h2><p class="mute">Câu làm sai sẽ vào đây. Làm đúng 2 lần liên tiếp thì câu được gạch khỏi sổ.</p></div>';return}
   runQuiz(shuffle(items).slice(0,15))}
 
@@ -289,15 +320,24 @@ function pWrite(P,k){k=k||0;const t=W.tasks[k];
     <div class="mute" style="margin-top:6px">Máy chỉ kiểm tra hình thức. Ngữ pháp và ý tưởng: so với bài mẫu hoặc nhờ giảng viên góp ý.</div></div>`}}
 
 // ---------- Listening ----------
-function pAudio(P){const A=NNA.audio,units=[...new Set(A.map(a=>a[0]))];let u=+(localStorage.getItem('nna-au')||1);
-  const draw=()=>{P.innerHTML=`<div class="note">88 track gốc của giáo trình <b>Listening 1 (Reflect Listening & Speaking 1)</b> trong Drive của chị. Trình phát Drive cần trình duyệt đã đăng nhập tài khoản Google chứa file. Mở sách song song, nghe đúng track theo số trong sách.</div>
-    <div class="tabs">${units.map(x=>`<button data-u="${x}" class="${x===u?'on':''}">Unit ${x}</button>`).join('')}</div>
-    ${A.filter(a=>a[0]===u).map(a=>{const k='au'+a[0]+'_'+a[1],h=S.srs[k];return `<div class="card"><div class="row"><b>Track ${a[0]}.${a[1]}</b><span class="mute">${a[3]} MB</span><span class="sp"></span>${h?'<span class="tag done">đã nghe</span>':''}<button class="btn s" data-pl="${a[2]}" data-k="${k}">▶ Mở trình phát</button></div><div id="f${a[2]}"></div></div>`}).join('')}`;
+function playerHTML(id){return `<iframe src="https://drive.google.com/file/d/${id}/preview" allow="autoplay"></iframe><div class="mute"><a href="https://drive.google.com/file/d/${id}/view" target="_blank" rel="noopener">Mở trong Drive</a> nếu không phát được.</div>`}
+const trackId=(u,t)=>(NNA.audio.find(a=>a[0]===u&&a[1]===t)||[])[2];
+function pAudio(P){const A=NNA.audio,TR=NNA.listening.tracks||[],units=[...new Set(A.map(a=>a[0]))];let u=+(localStorage.getItem('nna-au')||1);
+  const info=(x,y)=>TR.find(t=>t.u===x&&t.t===y);
+  const draw=()=>{P.innerHTML=`<div class="note">88 track gốc của giáo trình <b>Listening 1</b> trong Drive của chị (cần trình duyệt đã đăng nhập Google). Track có ghi chú là bài trong sách; có nút câu hỏi / nghe chép khi app đọc được lời thoại trong sách.</div>
+    <div class="tabs">${units.map(x=>`<button data-u="${x}" class="${x===u?'on':''}">${esc(unitName(NNA.listening,x)).replace(/^Unit (\d+).*/,'Unit $1')}</button>`).join('')}</div>
+    ${NNA.listening.units?`<h3>${esc(unitName(NNA.listening,u))}</h3>`:''}
+    ${A.filter(a=>a[0]===u).map(a=>{const k='au'+a[0]+'_'+a[1],h=S.srs[k],t=info(a[0],a[1]);return `<div class="card"><div class="row"><b>Track ${a[0]}.${a[1]}</b>${t&&t.page?`<span class="tag">tr. ${t.page}</span>`:''}<span class="sp"></span>${h?'<span class="tag done">đã nghe</span>':''}<button class="btn s" data-pl="${a[2]}" data-k="${k}">▶ Nghe</button></div>
+      ${t&&t.task?`<div class="mute" style="margin-top:4px">${esc(t.task)}</div>`:''}
+      <div class="row" style="margin-top:6px">${t&&t.questions&&t.questions.length?`<button class="btn s" data-tq="${a[0]}_${a[1]}">Câu hỏi (${t.questions.length})</button>`:''}${t&&t.dict&&t.dict.length?`<button class="btn s" data-td="${a[0]}_${a[1]}">Nghe chép (${t.dict.length})</button>`:''}</div>
+      <div id="f${a[2]}"></div><div id="q${a[0]}_${a[1]}"></div></div>`}).join('')}`;
     P.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{u=+b.dataset.u;localStorage.setItem('nna-au',u);draw()});
-    P.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{$('#f'+b.dataset.pl).innerHTML=`<iframe src="https://drive.google.com/file/d/${b.dataset.pl}/preview" allow="autoplay"></iframe><div class="mute"><a href="https://drive.google.com/file/d/${b.dataset.pl}/view" target="_blank" rel="noopener">Mở trong Drive</a> nếu không phát được.</div>`;S.srs[b.dataset.k]=1;D().done.audio=1;touch()})};
+    P.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{$('#f'+b.dataset.pl).innerHTML=playerHTML(b.dataset.pl);S.srs[b.dataset.k]=1;D().done.audio=1;touch()});
+    P.querySelectorAll('[data-tq]').forEach(b=>b.onclick=()=>{const [x,y]=b.dataset.tq.split('_').map(Number);runQuiz(info(x,y).questions.map(q=>({sid:'listening',q:[q[0],q[1],q[2],q[3]||'','tr'+x+'_'+y]})),$('#q'+b.dataset.tq))});
+    P.querySelectorAll('[data-td]').forEach(b=>b.onclick=()=>{const [x,y]=b.dataset.td.split('_').map(Number);vDict($('#q'+b.dataset.td),info(x,y).dict)})};
   draw()}
-function vDict(host){const H=host||app;const list=shuffle(NNA.listening.dict).slice(0,5);let i=0,tot=0;
-  const draw=()=>{if(i>=list.length){H.innerHTML=`<div class="card" style="text-align:center"><div class="big">${Math.round(tot/list.length)}%</div><p class="mute">Điểm khớp trung bình. Từ gạch đỏ = viết thừa/sai, vàng = bỏ sót.</p><button class="btn p" id="ag">Lượt mới</button></div>`;$('#ag').onclick=()=>vDict(host);return}
+function vDict(host,src){const H=host||app;const list=src?src.slice():shuffle(NNA.listening.dict).slice(0,5);let i=0,tot=0;
+  const draw=()=>{if(i>=list.length){H.innerHTML=`<div class="card" style="text-align:center"><div class="big">${Math.round(tot/list.length)}%</div><p class="mute">Điểm khớp trung bình. Từ gạch đỏ = viết thừa/sai, vàng = bỏ sót.</p><button class="btn p" id="ag">Lượt mới</button></div>`;$('#ag').onclick=()=>vDict(host,src);return}
     const s=list[i];
     H.innerHTML=`<div class="mute">Câu ${i+1}/${list.length} · nghe rồi gõ lại đúng câu</div><div class="card">
     <div class="row"><button class="btn p" id="p1">🔊 Nghe</button><button class="btn" id="p2">🐢 Nghe chậm</button></div>
@@ -309,6 +349,41 @@ function vDict(host){const H=host||app;const list=shuffle(NNA.listening.dict).sl
       $('#ck').outerHTML='<button class="btn p" id="nx">Tiếp ›</button>';$('#nx').onclick=()=>{i++;draw()}};
     $('#ck').onclick=ck;$('#in').onkeydown=e=>{if(e.key==='Enter'&&$('#ck'))ck()}};
   draw()}
+
+// ---------- Thi thử ----------
+function pExam(P,sid){const o=SUBJ[sid],H=S.ehist||(S.ehist=[]);
+  if(sid==='speaking'){P.innerHTML=`<div class="card"><h3 style="margin-top:0">Thi thử nói (theo cặp)</h3><ol><li>App chọn ngẫu nhiên 1 Card, <b>che lời</b> của chị – chị nói theo trí nhớ.</li><li>Sau đó trả lời 4 câu hỏi tự do, mỗi câu 2–3 câu.</li></ol><p class="mute">Ghi âm lại bằng điện thoại để tự nghe lại cách phát âm.</p><button class="btn p" id="go">Bắt đầu</button></div>`;
+    $('#go').onclick=()=>{const ci=Math.random()*NNA.speaking.cards.length|0;go(()=>{app.innerHTML='<div id="c1"></div><div class="card"><button class="btn p" id="nx">Phần 2: Hỏi – đáp ›</button></div>';vCards($('#c1'),ci,'A',true);$('#nx').onclick=()=>go(()=>vQA(null,4),'Thi thử · Hỏi – đáp')},'Thi thử · Card')};return}
+  P.innerHTML=o.exam.map((e,k)=>{const h=H.filter(x=>x.sid===sid&&x.k===k).slice(-3);const pts=e.sections.reduce((a,s)=>a+s.items.length,0);
+    return `<div class="card"><div class="row"><div class="sp"><b>${esc(e.title)}</b><div class="mute">${e.minutes||45} phút · ${e.sections.length} phần · ${pts} câu</div>
+    ${h.length?`<div class="mute">Lần trước: ${h.map(x=>x.score+'/'+x.max+' ('+x.d.slice(5)+')').join(' · ')}</div>`:''}</div><button class="btn p" data-k="${k}">Làm bài</button></div></div>`}).join('')||'<div class="card">Chưa có đề thi thử.</div>';
+  P.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>go(()=>vExam(sid,+b.dataset.k),SUBJ[sid].name+' · Thi thử'))}
+function vExam(sid,k){const e=SUBJ[sid].exam[k];let left=(e.minutes||45)*60,tm;
+  const body=e.sections.map((sec,si)=>`<div class="card"><h3 style="margin-top:0">${esc(sec.name)}</h3>${sec.instruction?`<p class="mute">${esc(sec.instruction)}</p>`:''}
+   ${sec.type==='listen'&&sec.track?(()=>{const [u,t]=String(sec.track).split(/[_.]/).map(Number),id=trackId(u,t);return id?`<div class="row"><b>Track ${u}.${t}</b><button class="btn s" data-pl="${id}">▶ Nghe</button></div><div id="f${id}"></div>`:''})():''}
+   ${sec.items.map((it,ii)=>{const n=`${si}_${ii}`;
+     if(sec.type==='mcq'||sec.type==='listen')return `<div style="margin:12px 0"><div><b>${ii+1}.</b> ${esc(it[0])}</div>${it[1].map((o,oi)=>`<label class="opt" style="display:flex;gap:8px;align-items:center"><input type="radio" name="r${n}" value="${oi}"> ${esc(o)}</label>`).join('')}<div id="fb${n}"></div></div>`;
+     if(sec.type==='essay')return `<div style="margin:12px 0"><div><b>${ii+1}.</b> ${esc(it[0])}</div><textarea id="t${n}" placeholder="Viết bài ở đây…"></textarea><div id="fb${n}"></div></div>`;
+     return `<div style="margin:12px 0"><div><b>${ii+1}.</b> ${esc(it[0])}</div><input type="text" id="t${n}" autocomplete="off" placeholder="Câu trả lời…" style="margin-top:6px"><div id="fb${n}"></div></div>`}).join('')}</div>`).join('');
+  app.innerHTML=`<div class="card" style="position:sticky;top:60px;z-index:3"><div class="row"><b class="sp">${esc(e.title)}</b><span class="big" style="font-size:22px" id="clk"></span></div></div>${body}<div class="row"><span class="sp"></span><button class="btn g" id="sub">Nộp bài</button></div><div id="res"></div>`;
+  app.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{$('#f'+b.dataset.pl).innerHTML=playerHTML(b.dataset.pl)});
+  const clk=()=>{const m=Math.floor(Math.max(left,0)/60),s=Math.max(left,0)%60;$('#clk')&&($('#clk').textContent=m+':'+String(s).padStart(2,'0'));if(left--<=0){clearInterval(tm);toast('Hết giờ – nộp bài');submit()}};
+  tm=setInterval(()=>{if(!$('#clk'))return clearInterval(tm);clk()},1000);clk();
+  const submit=()=>{clearInterval(tm);let sc=0,mx=0;const self=[];
+    e.sections.forEach((sec,si)=>sec.items.forEach((it,ii)=>{const n=`${si}_${ii}`,fb=$('#fb'+n),wt=sec.points?sec.points/sec.items.length:(sec.type==='essay'?10:1);
+      if(sec.type==='mcq'||sec.type==='listen'){mx+=wt;const r=app.querySelector(`input[name="r${n}"]:checked`),ok=r&&+r.value===it[2];if(ok)sc+=wt;
+        if(!ok){const q=[it[0],it[1],it[2],it[3]||'',''],k=qkey(sid,q);S.wrong[k]=2;S.exw=S.exw||{};S.exw[k]=[sid,q]}
+        fb.innerHTML=`<div class="why">${ok?'✅':'❌ Đáp án: <b>'+esc(it[1][it[2]])+'</b>.'} ${esc(it[3]||'')}</div>`}
+      else if(sec.type==='essay'){mx+=wt;const v=$('#t'+n).value.trim(),w=(v.match(/[A-Za-z’']+/g)||[]).length;
+        fb.innerHTML=`<div class="why">${w} từ. <b>Bài mẫu:</b> ${esc(it[1])}<div class="row" style="margin-top:6px">Tự chấm (tối đa ${wt}): <select data-self="${n}">${[...Array(wt+1).keys()].map(x=>`<option ${x===0?'selected':''}>${x}</option>`).join('')}</select></div></div>`;self.push(n)}
+      else{mx+=wt;const v=$('#t'+n).value,r=diff(it[1].replace(/\s*\([^)]*\)\s*$/,''),v),ok=r.score>=85;if(ok)sc+=wt;
+        fb.innerHTML=`<div class="why">${ok?'✅':'⬜'} Khớp ${r.score}% · <b>Đáp án mẫu:</b> ${esc(it[1])}${ok?'':` <label class="mute"><input type="checkbox" data-ok="${n}" data-w="${wt}"> Tính đúng (cách viết khác vẫn đúng)</label>`}</div>`}}));
+    app.querySelectorAll('input[type=radio],textarea,input[type=text]').forEach(x=>x.disabled=true);$('#sub').remove();
+    const fin=()=>{let extra=0;app.querySelectorAll('[data-ok]:checked').forEach(x=>extra+=+x.dataset.w);app.querySelectorAll('[data-self]').forEach(x=>extra+=+x.value);
+      const tot=Math.round((sc+extra)*10)/10;$('#res').innerHTML=`<div class="card" style="text-align:center"><div class="big">${tot}/${mx}</div><div class="mute">Quy đổi thang 10: <b>${(10*tot/mx).toFixed(1)}</b></div><button class="btn p" id="sv" style="margin-top:8px">Lưu kết quả</button></div>`;
+      $('#sv').onclick=()=>{(S.ehist=S.ehist||[]).push({sid,k,score:tot,max:mx,d:today()});D().done['exam-'+sid]=1;touch();toast('Đã lưu kết quả');$('#back').click()}};
+    app.querySelectorAll('[data-ok],[data-self]').forEach(x=>x.onchange=fin);fin();$('#res').scrollIntoView({behavior:'smooth'})};
+  $('#sub').onclick=()=>{if(confirm('Nộp bài?'))submit()}}
 
 // ---------- Speaking ----------
 function vCards(host,ci,role,hide){const H=host||app;ci=ci||0;role=role||'A';const c=NNA.speaking.cards[ci];let cur=-1,stop=false;
@@ -332,8 +407,8 @@ function vCards(host,ci,role,hide){const H=host||app;ci=ci||0;role=role||'A';con
         catch(e){res.innerHTML=esc(e)+` <button class="btn s" data-skip>Bỏ qua</button>`;await new Promise(ok=>{res.querySelector('[data-skip]').onclick=()=>{done=true;ok()};setTimeout(ok,4000)});if(!SR)done=true}}}
     H.querySelectorAll('.line').forEach(x=>x.classList.remove('cur'));
     if(scores.length)$('#avg').textContent='Trung bình: '+Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%'}}
-function vQA(host){const H=host||app;const list=shuffle(NNA.speaking.qa).slice(0,3);let i=0;
-  const draw=()=>{if(i>=list.length){H.innerHTML=`<div class="card" style="text-align:center"><h2>Xong 3 câu ✓</h2><p class="mute">Mẹo: trả lời 2 câu – 1 câu trả lời + 1 câu mở rộng.</p><button class="btn p" id="ag">Lượt mới</button></div>`;$('#ag').onclick=()=>vQA(host);return}
+function vQA(host,n){const H=host||app;const list=shuffle(NNA.speaking.qa).slice(0,n||3);let i=0;
+  const draw=()=>{if(i>=list.length){H.innerHTML=`<div class="card" style="text-align:center"><h2>Xong ${list.length} câu ✓</h2><p class="mute">Mẹo: trả lời 2 câu – 1 câu trả lời + 1 câu mở rộng.</p><button class="btn p" id="ag">Lượt mới</button></div>`;$('#ag').onclick=()=>vQA(host);return}
     const [q,a]=list[i];
     H.innerHTML=`<div class="mute">Câu ${i+1}/${list.length}</div><div class="card"><div class="row">${sayBtn(q)}<b style="font-size:18px" class="sp">${esc(q)}</b></div>
     <p class="mute">Tự trả lời bằng lời của chị (2 câu). Hoặc luyện theo câu mẫu rồi bấm 🎤.</p>
@@ -345,6 +420,32 @@ function vQA(host){const H=host||app;const list=shuffle(NNA.speaking.qa).slice(0
       catch(e){$('#fb').innerHTML=`<div class="why">${esc(e)}</div>`}};
     $('#nx').onclick=()=>{i++;draw()}};
   draw()}
+
+// ---------- Đồng bộ giữa các máy (xuất / nhập file, gộp tiến độ) ----------
+function exportData(){const d=new Date(),n=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const blob=new Blob([JSON.stringify({app:'nna-hk1',v:1,at:new Date().toISOString(),S})],{type:'application/json'});
+  const f=new File([blob],n+'_TienDoNgonNguAnh_Bcham.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Tiến độ Ngôn ngữ Anh'}).catch(()=>{});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click()}}
+function mergeData(o){const T=S;
+  for(const k in o.srs||{}){const a=T.srs[k],b=o.srs[k];if(typeof b!=='object'){T.srs[k]=b;continue}if(!a||typeof a!=='object'||b.box>a.box||(b.box===a.box&&b.due>a.due))T.srs[k]=b}
+  for(const k in o.wrong||{})if(!(k in T.wrong))T.wrong[k]=o.wrong[k];
+  for(const k in o.qs||{}){const a=T.qs[k];if(!a||o.qs[k].t>a.t)T.qs[k]=o.qs[k]}
+  for(const k in o.days||{}){const a=T.days[k],b=o.days[k];if(!a){T.days[k]=b;continue}for(const f of['cards','q','qok','dict','speak'])a[f]=Math.max(a[f]||0,b[f]||0);a.done={...b.done,...a.done}}
+  for(const k in o.exams||{})if(o.exams[k]&&!T.exams[k])T.exams[k]=o.exams[k];
+  (o.essays||[]).forEach(e=>{const a=T.essays.find(x=>x.p===e.p);if(!a)T.essays.push(e);else if((e.t||'').length>(a.t||'').length)a.t=e.t});
+  const sk=new Set((T.ehist||[]).map(x=>JSON.stringify(x)));T.ehist=(T.ehist||[]).concat((o.ehist||[]).filter(x=>!sk.has(JSON.stringify(x))));
+  if((o.streak||{}).last>T.streak.last||((o.streak||{}).last===T.streak.last&&o.streak.n>T.streak.n))T.streak=o.streak;
+  save();hdr()}
+function vSync(){app.innerHTML=`<div class="card"><h3 style="margin-top:0">Học trên nhiều máy</h3>
+  <p>Tiến độ lưu riêng trên từng trình duyệt. Để dùng chung giữa điện thoại và máy tính:</p>
+  <ol><li>Ở máy vừa học: bấm <b>Xuất tiến độ</b> → lưu file vào Drive hoặc gửi qua Zalo cho chính mình.</li>
+  <li>Ở máy kia: bấm <b>Nhập & gộp</b> → chọn file đó. App <b>gộp</b> (không ghi đè): từ nào thuộc ở máy nào cũng được giữ.</li></ol>
+  <div class="row"><button class="btn p" id="ex">⬆ Xuất tiến độ</button><button class="btn" id="im">⬇ Nhập & gộp</button><input type="file" id="fi" accept=".json,application/json" hidden></div>
+  <p class="mute" style="margin-top:10px">Lần xuất gần nhất: ${S.lastExport||'chưa có'}. Nên xuất sau mỗi buổi học.</p></div>`;
+  $('#ex').onclick=()=>{S.lastExport=new Date().toLocaleString('vi-VN');save();exportData()};
+  $('#im').onclick=()=>$('#fi').click();
+  $('#fi').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.app!=='nna-hk1')throw 0;mergeData(j.S);toast('Đã gộp tiến độ');stack=[];go(vHome,'Ngôn ngữ Anh · HK1')}catch(_){toast('File không đúng định dạng')}}}
 
 // ---------- Khởi động ----------
 hdr();go(vHome,'Ngôn ngữ Anh · HK1');
