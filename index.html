@@ -133,6 +133,7 @@ window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&a.inne
 <div id="modal" hidden></div>
 <script src="hw.js"></script>
 <script src="hw-de4.js"></script>
+<script src="hw-de1.js"></script>
 <script src="tv1.js"></script>
 <script src="hw-en1.js"></script>
 <script src="g3.js"></script>
@@ -426,12 +427,12 @@ const PLAN={euro:{
 rippo:{
 '2026-12-19':['tv1:75','tv1:71','tv1:73','readvi','ma','note:Bài cô giao cuối tuần: đọc lại bài 71–75 trong sách Tiếng Việt cho mẹ nghe','note:Làm đề cương Toán và Tiếng Việt cô giao (trên giấy)','note:Mẹ kí tên vào bài đề ôn cô đã chấm'],
 '2026-12-20':['tv1:75','tv1:72','tv1:74','hw:en1-viet','readvi','ma','note:Tô và viết phiếu Tiếng Anh Unit 7–8 (mẹ in phiếu)','note:Đọc lại bài 71–75 lần nữa','note:Làm nốt đề cương Toán và Tiếng Việt','note:Bỏ bài đề ôn đã có chữ kí của mẹ vào cặp'],
-'2026-12-21':['tv1:76','readvi','ma','hw:en1-viet','note:Cô dặn: đọc lại bài 76 trong sách Tiếng Việt cho mẹ nghe (nhiều bạn còn đọc sai)','note:Làm thêm đề cương Toán và Tiếng Việt cô phát (làm ở nhà, không cần mang lên trường)','note:Mẹ kí tên vào 2 đề Toán và Tiếng Việt cô đã chấm'],'2026-12-22':['tv1:76','readvi','unit','hw:en1-viet','note:Bỏ 2 đề đã có chữ kí của mẹ vào cặp','note:Làm tiếp đề cương Toán và Tiếng Việt'],'2026-12-23':['vi','ma'],
-'2026-12-24':['readvi','ma'],'2026-12-25':['vi','unit'],'2026-12-26':['readvi','ma'],'2026-12-27':['readvi','vi'],'2026-12-28':['readvi','ma'],
-'2026-12-29':['readvi','vi','note:Đọc to bài trong sách Tiếng Việt cho mẹ nghe'],
-'2026-12-30':['readvi','ma'],'2026-12-31':['ma','vi'],'2027-01-01':['ma'],'2027-01-02':['ma','vi'],
-'2027-01-03':['ma','vi','note:Nghe – viết 2 câu ngắn ra giấy, mẹ đọc cho con viết'],
-'2027-01-04':['vi','note:Tối: luyện nghe – viết, đọc hiểu đoạn ngắn'],'2027-01-05':[]}};
+'2026-12-21':['hw:ma1-dc','hw:tv1-dc','tv1:76','readvi','ma','hw:en1-viet','note:Cô dặn: đọc lại bài 76 trong sách Tiếng Việt cho mẹ nghe (nhiều bạn còn đọc sai)','note:Làm thêm đề cương Toán và Tiếng Việt cô phát (làm ở nhà, không cần mang lên trường)','note:Mẹ kí tên vào 2 đề Toán và Tiếng Việt cô đã chấm'],'2026-12-22':['hw:ma1-dc','hw:tv1-dc','tv1:76','readvi','unit','hw:en1-viet','note:Bỏ 2 đề đã có chữ kí của mẹ vào cặp','note:Làm tiếp đề cương Toán và Tiếng Việt'],'2026-12-23':['hw:ma1-dc','hw:tv1-dc','vi','ma'],
+'2026-12-24':['hw:ma1-dc','hw:tv1-dc','readvi','ma'],'2026-12-25':['hw:ma1-dc','hw:tv1-dc','vi','unit'],'2026-12-26':['hw:ma1-dc','hw:tv1-dc','readvi','ma'],'2026-12-27':['hw:ma1-dc','hw:tv1-dc','readvi','vi'],'2026-12-28':['hw:ma1-dc','hw:tv1-dc','readvi','ma'],
+'2026-12-29':['hw:ma1-dc','hw:tv1-dc','readvi','vi','note:Đọc to bài trong sách Tiếng Việt cho mẹ nghe'],
+'2026-12-30':['hw:ma1-dc','hw:tv1-dc','readvi','ma'],'2026-12-31':['hw:ma1-dc','hw:tv1-dc','ma','vi'],'2027-01-01':['hw:ma1-dc','hw:tv1-dc','ma'],'2027-01-02':['hw:ma1-dc','hw:tv1-dc','ma','vi'],
+'2027-01-03':['hw:ma1-dc','hw:tv1-dc','ma','vi','note:Nghe – viết 2 câu ngắn ra giấy, mẹ đọc cho con viết'],
+'2027-01-04':['hw:tv1-dc','vi','note:Tối: luyện nghe – viết, đọc hiểu đoạn ngắn'],'2027-01-05':[]}};
 const pd=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const dd=k=>{const d=pd(k);return d.getDate()+'/'+(d.getMonth()+1)};
 const wd=k=>['CN','T2','T3','T4','T5','T6','T7'][pd(k).getDay()];
@@ -1049,7 +1050,7 @@ function render(){
 let newVer=false;
 const updBar=()=>newVer?`<button class="btn" data-a="upd" style="width:100%;margin-bottom:14px;background:#14935a;color:#fff;font-size:20px">🔄 Có bản mới · Bấm để cập nhật</button>`:'';
 function hardUpdate(){const a=$('#app');if(a)a.innerHTML='<div class="panel center"><p class="ti" style="font-size:26px">Đang cập nhật…</p></div>';
-  const fs=[location.pathname,'hw.js','hw-de4.js','tv1.js','hw-en1.js','g3.js','hw-en3.js','lv.js','kho.js','g6.js','hw-g6.js','en-dict.js','manifest.json','icon-192.png'];
+  const fs=[location.pathname,'hw.js','hw-de4.js','hw-de1.js','tv1.js','hw-en1.js','g3.js','hw-en3.js','lv.js','kho.js','g6.js','hw-g6.js','en-dict.js','manifest.json','icon-192.png'];
   Promise.all(fs.map(f=>fetch(f,{cache:'reload'}).catch(()=>{}))).then(()=>{try{caches&&caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))}catch(e){}setTimeout(()=>location.reload(),200)})}
 function vHome(){
   if(!loaded)return '<div class="panel center"><p class="ti" style="font-size:28px">Đang mở lớp học…</p><p class="small">Đang tải sao và tiến độ của cả biệt đội.</p></div>';
