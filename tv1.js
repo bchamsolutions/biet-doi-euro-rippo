@@ -27,5 +27,9 @@ window.TV1L=[
 {n:74,v:{oa:['bông hoa','toà nhà','chìa khoá','toa tàu','hoạ sĩ','cười xoà'],oe:['mạnh khoẻ','váy xoè','chích choè','đỏ hoe','tròn xoe']},
  s:['Bông hoa nở đỏ thắm.','Chim chích choè hót vang.','Bé mặc váy xoè đi chơi.','Bé tập thể dục cho khoẻ.']},
 {n:76,v:{oan:['học toán','cây xoan','liên hoan','ngoan ngoãn','mũi khoan','hoàn thành'],oăn:['tóc xoăn','loăn xoăn','băn khoăn','ngoằn ngoèo','xoắn ốc'],oat:['hoạt hình','soát vé','hoạt bát','đoạt giải','toát mồ hôi'],oăt:['nhọn hoắt','loắt choắt','chỗ ngoặt','thoăn thoắt']},
- s:['Bé học toán rất ngoan.','Tóc bạn Mai xoăn tít.','Cả nhà xem phim hoạt hình.','Chú sóc chạy thoăn thoắt.','Con đường có nhiều chỗ ngoặt.']}
+ s:['Bé học toán rất ngoan.','Tóc bạn Mai xoăn tít.','Cả nhà xem phim hoạt hình.','Chú sóc chạy thoăn thoắt.','Con đường có nhiều chỗ ngoặt.']},
+{n:77,v:{oai:['điện thoại','khoai lang','quả xoài','loài vật','bên ngoài','ngoái lại'],uê:['quê hương','hoa huệ','vạn tuế','thuê nhà','xum xuê'],uy:['tàu thuỷ','huy hiệu','luỹ tre','suy nghĩ','khuy áo','thuỷ thủ']},
+ s:['Bà mua một bó hoa huệ.','Quả xoài chín vàng ươm.','Luỹ tre làng xanh mát.','Bố gọi điện thoại về quê.','Mẹ đơm lại khuy áo cho bé.']},
+{n:78,v:{uân:['mùa xuân','huân chương','tuần lễ','khuân vác','chuẩn bị','tuần tra'],uât:['võ thuật','sản xuất','kỉ luật','nghệ thuật','tường thuật']},
+ s:['Mùa xuân, cây cối đâm chồi.','Ông được tặng huân chương.','Anh tập võ thuật mỗi tuần.','Lớp em giữ kỉ luật tốt.','Bé chuẩn bị sách vở đi học.']}
 ];
