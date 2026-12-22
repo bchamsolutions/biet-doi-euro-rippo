@@ -875,6 +875,8 @@ function saveLocal(){try{localStorage.setItem('lhnm',JSON.stringify(st))}catch(e
 function save(p){if(MODE==='fs'){saveLocal();FS.mark(p);return}if(MODE==='local'){saveLocal();return}if(MODE!=='db')return;clearTimeout(tm[p]);tm[p]=setTimeout(()=>{tm[p]=0;flush(p)},500)}
 async function flush(p){if(busy[p]){again[p]=1;return}busy[p]=1;try{await DB.doc(p).set(JSON.parse(JSON.stringify(pathData(p))))}catch(e){warn=e&&e.code==='quota_exceeded'?'Bộ nhớ dữ liệu đã đầy, chưa lưu được.':'Chưa lưu được lên máy chủ, sẽ thử lại ở lần lưu sau.';drawNote()}busy[p]=0;if(again[p]){again[p]=0;flush(p)}}
 const fix=o=>Object.assign(blank(),o||{});
+// Sao bù do mẹ duyệt: [bé, mã, số sao]. Mỗi mã chỉ cộng 1 lần.
+const GRANTS=[['euro','bu1222',1]];
 function quiet(){return ['home','kid','shop','mom','badges'].includes(ui.view)}
 async function initData(){
   const tmr=setTimeout(()=>{if(!loaded){loaded=true;if(MODE!=='db'){MODE='local';loadLocal()}else warn='Dữ liệu chưa tải xong, số liệu có thể chưa mới nhất.';render()}},10000);
@@ -938,6 +940,7 @@ const FS=(()=>{
         if(first&&p==='config/main'){const v=Object.assign({},st.cfg,got[p],{lock:Object.assign({},st.cfg.lock,got[p].lock)});if(JSON.stringify(v)!==JSON.stringify(got[p]))dirty[p]=1;apply(p,v);continue}
         apply(p,got[p]);
       }
+      for(const [gid,g,n] of GRANTS){const k=st.kids[gid],pp='kids/'+gid;if(k&&!dirty[pp]&&(pp in got)&&(k.gr||[]).indexOf(g)<0){k.gr=(k.gr||[]).concat(g);k.stars=(k.stars||0)+n;k.earned=(k.earned||0)+n;dirty[pp]=1}}
       if(first){for(const p of IDS.map(i=>'kids/'+i).concat(['config/main']).concat(Object.keys(st.red).map(i=>'redeem/'+i)))if(!(p in got))dirty[p]=1;ls('bder_synced','1')}
       keepDirty();saveLocal();
       if(JSON.stringify(st)!==before&&quiet())render();
