@@ -965,8 +965,14 @@ let ttsUnlocked=false;
 function unlockTTS(){if(ttsUnlocked||!window.speechSynthesis)return;ttsUnlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);speechSynthesis.getVoices()}catch(e){}}
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockTTS,{capture:true,passive:true}));
 try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}}catch(e){}
+function viMath(s){if(!/[−+=×÷<>≤≥⬜□]|\d\s+[-x:]\s+\d|\d\s+-\s+[?…._]/.test(s))return s;const B='(?:\\?|…|\\.{2,}|_+|⬜|□)';
+  return s.replace(/(\d)\s*×\s*(?=\d)|(\d)\s+x\s+(?=\d)/g,(m,a,b)=>(a||b)+' nhân ').replace(/(\d)\s+:\s+(?=\d)/g,'$1 chia ').replace(/(\d)\s*÷\s*(?=\d)/g,'$1 chia ').replace(/÷/g,' chia ').replace(/×/g,' nhân ')
+  .replace(/−/g,' trừ ').replace(new RegExp('(\\d|'+B+')\\s+-\\s+(?=\\d|'+B+')','g'),'$1 trừ ').replace(/\+/g,' cộng ')
+  .replace(/≤/g,' bé hơn hoặc bằng ').replace(/≥/g,' lớn hơn hoặc bằng ').replace(/\s<\s|(\d)<(\d)/g,(m,a,b)=>a?a+' bé hơn '+b:' bé hơn ').replace(/\s>\s|(\d)>(\d)/g,(m,a,b)=>a?a+' lớn hơn '+b:' lớn hơn ')
+  .replace(new RegExp('=\\s*'+B,'g'),' bằng mấy').replace(/=/g,' bằng ').replace(new RegExp(B+'(?=\\s*(?:cộng|trừ|nhân|chia|bằng))','g'),' mấy ').replace(/(\d)\s*[⬜□]\s*(?=\d)/g,'$1 ô trống ').replace(/[⬜□]/g,' mấy ').replace(/\s{2,}/g,' ').trim()}
 function speak(text,lang,rate){
   if(!text)return;
+  if(lang!=='en'&&lang!=='ja')text=viMath(String(text));
   try{DICT&&dictOn&&DICT.stop()}catch(e){}
   const fb=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-GB':lang==='ja'?'ja-JP':'vi-VN';try{const all=speechSynthesis.getVoices(),gb=all.filter(x=>/^en[-_]GB/i.test(x.lang)),vs=lang==='en'?(gb.length?gb:all.filter(x=>/^en[-_]/i.test(x.lang))):lang==='ja'?all.filter(x=>/^ja/i.test(x.lang)):all.filter(x=>/^vi/i.test(x.lang));if(vs.length)u.voice=vs.find(x=>/Google|Daniel|Kate|Serena|Samantha|Karen|Linh|Kyoko|Otoya/i.test(x.name))||vs[0]}catch(e){}u.rate=rate||(lang==='en'?.85:lang==='ja'?.8:1);const S=speechSynthesis;if(S.speaking||S.pending){S.cancel();setTimeout(()=>{try{S.speak(u)}catch(e){}},80)}else S.speak(u);if(S.paused)S.resume()}catch(e){}};
   if(TTS){TTS.speak(text,{language:lang==='en'?'en':lang==='ja'?'ja':'vi',rate:rate||(lang==='en'?.85:lang==='ja'?.8:1)}).catch(e=>{if(!e||e.code!=='viewer_stopped')fb()})}else fb();
