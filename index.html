@@ -397,8 +397,8 @@ function hwPool(h){if(h.sets)return h.sets.flatMap((S,si)=>S.qs.map((x,qi)=>Obje
   else out.push(Object.assign({key:''+i},x))});return out}
 function hwProg(kid,h){const m=((st.kids[kid].hw||{})[h.id])||{},n=hwPool(h).length;return [Object.values(m).filter(v=>v===1).length,n]}
 function hwSetsDone(kid,h){const m=((st.kids[kid].hw||{})[h.id])||{};return h.sets.map((S,si)=>S.qs.filter((_,qi)=>(si+'.'+qi) in m).length)}
-function hwQ(h,x,id){if(x.speak)return {type:'speak',s:h.s,t:x.t||h.tag,q:x.q,target:x.speak,say:x.say||'',lang:'en',ex:x.ex||'',hw:{id,key:x.key}};if(x.self)return {type:'self',s:h.s,t:x.t||h.tag,q:x.q,a:x.a,lang:'vi',say:'',pass:x.pass||'',hw:{id,key:x.key}};const en=h.s==='en'&&(!x.noSay||x.say);return mc({s:h.s,t:x.t||h.tag,q:x.q,ok:x.ok,bad:x.bad,ex:x.ex||'',lang:en?'en':'vi',say:x.say||(x.noSay||h.sets?'':x.q),pass:x.pass||(x.p&&h.passages?h.passages[x.p]:''),hw:{id,key:x.key}})}
-function hwSet(kid,id,n,si){const h=hwOf(id);if(!h)return [];if(h.sets){if(si==null){const d=hwSetsDone(kid,h);let best=0;d.forEach((v,i)=>{const r=v/h.sets[i].qs.length,rb=d[best]/h.sets[best].qs.length;if(r<rb)best=i});si=best}si=+si;ui.setName=h.sets[si]?h.sets[si].n:'';return hwPool(h).filter(x=>x.si===si).map(x=>hwQ(h,x,id))}
+function hwQ(h,x,id){if(x.speak)return {type:'speak',s:h.s,t:x.t||h.tag,q:x.q,target:x.speak,alts:x.alts||[],say:x.say||'',lang:'en',ex:x.ex||'',hw:{id,key:x.key}};if(x.self)return {type:'self',s:h.s,t:x.t||h.tag,q:x.q,a:x.a,lang:'vi',say:'',pass:x.pass||'',hw:{id,key:x.key}};const en=h.s==='en'&&(!x.noSay||x.say);return mc({s:h.s,t:x.t||h.tag,q:x.q,ok:x.ok,bad:x.bad,ex:x.ex||'',lang:en?'en':'vi',say:x.say||(x.noSay||h.sets?'':x.q),pass:x.pass||(x.p&&h.passages?h.passages[x.p]:''),hw:{id,key:x.key}})}
+function hwSet(kid,id,n,si){const h=hwOf(id);if(!h)return [];if(h.sets){if(si==null){const d=hwSetsDone(kid,h);let best=0;d.forEach((v,i)=>{const r=v/h.sets[i].qs.length,rb=d[best]/h.sets[best].qs.length;if(r<rb)best=i});si=best}si=+si;ui.setName=h.sets[si]?h.sets[si].n:'';const L=hwPool(h).filter(x=>x.si===si).map(x=>hwQ(h,x,id));return h.sets[si]&&h.sets[si].mix?shuf(L):L}
   const m=((st.kids[kid].hw||{})[id])||{};const pool=hwPool(h);const a=shuf(pool.filter(x=>m[x.key]!==1)),b=shuf(pool.filter(x=>m[x.key]===1));
   return a.concat(b).slice(0,n).map(x=>hwQ(h,x,id))}
 const EXAMS={euro:[
@@ -986,7 +986,8 @@ function speak(text,lang,rate){
 let dictOn=false,dictText='',dictPart='',dictUser=false,dictRe=0;
 const typedN=s=>String(s).normalize('NFC').toLowerCase().replace(/[\u2018\u2019`]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\s+/g,' ').replace(/^[\s.,!?;:"']+|[\s.,!?;:"']+$/g,'').replace(/\s+([.,!?;:])/g,'$1');
 const typedOK=(v,a)=>typedN(v)===typedN(a);
-const normEN=s=>(' '+s.toLowerCase().replace(/[’`]/g,"'")+' ').replace(/i'd/g,'i would').replace(/(it|he|she|what|where|that)'s/g,'$1 is').replace(/i'm/g,'i am').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+const normEN=s=>(' '+s.toLowerCase().replace(/[’`]/g,"'")+' ').replace(/i'd/g,'i would').replace(/(it|he|she|what|where|that)'s/g,'$1 is').replace(/i'm/g,'i am').replace(/(you|we|they)'re/g,'$1 are').replace(/n't\b/g,' not').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+function spokeAny(said,q){return [q.target].concat(q.alts||[]).some(t=>spokeOK(said,t))}
 function spokeOK(said,target){const t=normEN(target),s=new Set(normEN(said));if(!t.length)return false;const hit=t.filter(w=>s.has(w)).length;return hit/t.length>=.75}
 /* ---------- Học đọc Tiếng Anh: từng câu có loa, loa chậm, mic; chạm từng từ để nghe, xem phiên âm và nghĩa ---------- */
 const isViS=s=>/[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i.test(String(s||''));
@@ -1308,7 +1309,7 @@ function startMic(){
 function onDict(){
   DICT.onPartial(({text})=>{dictPart=text;if(ui.view==='read'){const s=$('#rsaid');if(s)s.textContent=(dictText+' '+text).trim();return}const s=$('#said');if(s)s.textContent=(dictText+' '+text).trim()});
   DICT.onFinal(({text})=>{dictText=(dictText+' '+text).trim();dictPart='';if(ui.view==='read'){const s=$('#rsaid');if(s)s.textContent=dictText;return}const s=$('#said');if(s)s.textContent=dictText});
-  DICT.onState(({state})=>{if(state==='listening'){dictOn=true;return}if(state==='idle'&&dictOn&&ui.view==='read'){dictOn=false;const said=(dictText+' '+dictPart).trim();const r=$('#rans');if(r&&said){r.value=(r.value+' '+said).trim();ui.rtext=r.value}drawReadMic();return}if(state==='idle'&&dictOn){const q=curQ();const said=(dictText+' '+dictPart).trim();if(q&&q.type==='speak'&&!ui.q.done&&['quiz','race'].includes(ui.view)){if(said&&spokeOK(said,q.target)){dictOn=false;answer(true,{said:'Con nói: '+said});return}if(!dictUser&&dictRe<3){dictRe++;dictText=said;dictPart='';DICT.start().catch(()=>{dictOn=false;render()});return}dictOn=false;if(said&&dictUser)answer(false,{said:'Con nói: '+said});else{ui.q.said=said?'App mới nghe được: “'+said+'”. Con bấm nút hồng và nói lại cả câu nhé.':'Chưa nghe thấy gì, con bấm nút và nói lại nhé.';render()}}else{dictOn=false;render()}}});
+  DICT.onState(({state})=>{if(state==='listening'){dictOn=true;return}if(state==='idle'&&dictOn&&ui.view==='read'){dictOn=false;const said=(dictText+' '+dictPart).trim();const r=$('#rans');if(r&&said){r.value=(r.value+' '+said).trim();ui.rtext=r.value}drawReadMic();return}if(state==='idle'&&dictOn){const q=curQ();const said=(dictText+' '+dictPart).trim();if(q&&q.type==='speak'&&!ui.q.done&&['quiz','race'].includes(ui.view)){if(said&&spokeAny(said,q)){dictOn=false;answer(true,{said:'Con nói: '+said});return}if(!dictUser&&dictRe<3){dictRe++;dictText=said;dictPart='';DICT.start().catch(()=>{dictOn=false;render()});return}dictOn=false;if(said&&dictUser)answer(false,{said:'Con nói: '+said});else{ui.q.said=said?'App mới nghe được: “'+said+'”. Con bấm nút hồng và nói lại cả câu nhé.':'Chưa nghe thấy gì, con bấm nút và nói lại nhé.';render()}}else{dictOn=false;render()}}});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=b.dataset;
@@ -1365,7 +1366,7 @@ document.addEventListener('click',e=>{
   else if(a==='raceGo'){if(!ui.rs)ui.rs={players:ui.players,rounds:ui.rounds,subs:ui.subs};raceGo()}
 });
 $('#back').addEventListener('click',()=>{const v=ui.view;if(['quiz','done','shop','badges','readList','plan','hw'].includes(v))go('kid');else if(v==='read')go('readList');else go('home')});
-document.addEventListener('submit',e=>{if(e.target.id!=='tf')return;e.preventDefault();const q=curQ(),v=$('#ans').value.trim();if(!v)return;const ok=q.type==='speak'?spokeOK(v,q.target):typedOK(v,q.target);answer(ok,q.type==='speak'?{said:'Con nói: '+v}:{typed:v})});
+document.addEventListener('submit',e=>{if(e.target.id!=='tf')return;e.preventDefault();const q=curQ(),v=$('#ans').value.trim();if(!v)return;const ok=q.type==='speak'?spokeAny(v,q):typedOK(v,q.target);answer(ok,q.type==='speak'?{said:'Con nói: '+v}:{typed:v})});
 document.addEventListener('input',e=>{if(e.target.id==='rans')ui.rtext=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)$('#modal').hidden=true});
 
