@@ -31,5 +31,7 @@ window.TV1L=[
 {n:77,v:{oai:['điện thoại','khoai lang','quả xoài','loài vật','bên ngoài','ngoái lại'],uê:['quê hương','hoa huệ','vạn tuế','thuê nhà','xum xuê'],uy:['tàu thuỷ','huy hiệu','luỹ tre','suy nghĩ','khuy áo','thuỷ thủ']},
  s:['Bà mua một bó hoa huệ.','Quả xoài chín vàng ươm.','Luỹ tre làng xanh mát.','Bố gọi điện thoại về quê.','Mẹ đơm lại khuy áo cho bé.']},
 {n:78,v:{uân:['mùa xuân','huân chương','tuần lễ','khuân vác','chuẩn bị','tuần tra'],uât:['võ thuật','sản xuất','kỉ luật','nghệ thuật','tường thuật']},
- s:['Mùa xuân, cây cối đâm chồi.','Ông được tặng huân chương.','Anh tập võ thuật mỗi tuần.','Lớp em giữ kỉ luật tốt.','Bé chuẩn bị sách vở đi học.']}
+ s:['Mùa xuân, cây cối đâm chồi.','Ông được tặng huân chương.','Anh tập võ thuật mỗi tuần.','Lớp em giữ kỉ luật tốt.','Bé chuẩn bị sách vở đi học.']},
+{n:79,v:{uyên:['bóng chuyền','truyện tranh','con thuyền','tuyên dương','khuyên bảo','luyện tập'],uyêt:['trăng khuyết','tuyết rơi','duyệt binh','quyết tâm','băng tuyết']},
+ s:['Bé thích đọc truyện tranh.','Con thuyền lướt trên sông.','Đêm nay trăng khuyết.','Bạn Lan được cô tuyên dương.','Anh luyện tập bóng chuyền.']}
 ];
