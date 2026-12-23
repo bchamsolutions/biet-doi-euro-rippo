@@ -72,7 +72,7 @@ iframe{width:100%;height:80px;border:0;border-radius:10px;background:var(--soft)
 .sc{font-weight:800}.sc.hi{color:var(--ok)}.sc.lo{color:var(--no)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw}
 </style></head><body>
-<header><div class="in"><button class="bk" id="back" hidden>‹ Về</button><h1 id="ttl">Ngôn ngữ Anh · HK1</h1><span class="pill" id="streak"></span></div></header>
+<header><div class="in"><button class="bk" id="back" hidden>‹ Về</button><h1 id="ttl">Ngôn ngữ Anh · HK1</h1><span class="pill" id="streak"></span><button class="bk" id="upd" title="Cập nhật app" style="margin-left:6px">🔄</button></div></header>
 <main id="app"></main>
 <script src="nna-writing.js"></script>
 <script src="nna-ext.js"></script>
@@ -178,6 +178,7 @@ function vHome(){const p=plan(),n=p.filter(x=>x.ok).length,f=focusSubj();
    <button class="card subj" data-go="wrong"><span class="ic" style="background:#fbe5e5">📕</span><div><b>Sổ câu sai</b><div class="mute">${wrongItems().length} câu cần làm lại</div></div></button>
    <button class="card subj" data-go="flash"><span class="ic" style="background:#fbe7c6">🗂️</span><div><b>Thẻ từ đến hạn</b><div class="mute">${due} thẻ</div></div></button>
    <button class="card subj" data-go="gv"><span class="ic" style="background:#e3f5ea">👨‍🏫</span><div><b>${CLOUD?'Thầy Đức Anh':'Kết nối Thầy Đức Anh'}</b><div class="mute">${CLOUD?'Đã kết nối · đồng bộ '+(S.cloudAt||'…'):'Thầy theo dõi tiến độ & giao bài'}</div></div></button>
+   <button class="card subj" data-go="upd"><span class="ic" style="background:#fff3d6">⬆️</span><div><b>Cập nhật app</b><div class="mute">Phiên bản ${VER.slice(4,6)}/${VER.slice(2,4)} ${VER.slice(6,8)}:${VER.slice(8,10)} · bấm để tải bản mới nhất</div></div></button>
    <button class="card subj" data-go="sync"><span class="ic" style="background:#dfe9ff">🔄</span><div><b>Đồng bộ máy khác</b><div class="mute">${S.lastExport?'Xuất lần cuối: '+S.lastExport:'Chưa xuất lần nào'}</div></div></button>
   </div>
   <h3>Môn đã thi · ôn nền tảng</h3><div class="grid">${subjCard('reading')}</div>
@@ -189,6 +190,7 @@ function vHome(){const p=plan(),n=p.filter(x=>x.ok).length,f=focusSubj();
   app.querySelector('[data-go=wrong]').onclick=()=>go(vWrong,'Sổ câu sai');
   app.querySelector('[data-go=flash]').onclick=()=>go(()=>vFlash(PENDING),'Thẻ từ vựng');
   app.querySelector('[data-go=sync]').onclick=()=>go(vSync,'Đồng bộ');
+  app.querySelector('[data-go=upd]').onclick=updateApp;
   app.querySelector('[data-go=gv]').onclick=()=>go(vConnect,'Kết nối Thầy');
   app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>startAsg((S.assign||[]).find(a=>a.id===b.dataset.a)));
   if($('#rf'))$('#rf').onclick=()=>cloudPull();
@@ -532,7 +534,15 @@ function vSync(){app.innerHTML=`<div class="card"><h3 style="margin-top:0">Học
   $('#fi').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.app!=='nna-hk1')throw 0;mergeData(j.S);toast('Đã gộp tiến độ');stack=[];go(vHome,'Ngôn ngữ Anh · HK1')}catch(_){toast('File không đúng định dạng')}}}
 
 // ---------- Khởi động ----------
-const VER='2612231531';
+const VER='2612231549';
+async function updateApp(){toast('Đang kiểm tra bản mới…');
+  try{localStorage.setItem(KEY,JSON.stringify(S));if(CLOUD)await Promise.race([cloudPush(),new Promise(r=>setTimeout(r,4000))])}catch(_){}
+  let nv=VER;try{nv=(await (await fetch('nna-ver.txt?t='+Date.now(),{cache:'no-store'})).text()).trim()||VER}catch(_){}
+  try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(_){}
+  try{await Promise.all(['nna.html','nna-data.js','nna-book.js','nna-writing.js','nna-ext.js'].map(f=>fetch(f+'?t='+Date.now(),{cache:'reload'})))}catch(_){}
+  toast(nv!==VER?'Có bản mới – đang cập nhật…':'Đã là bản mới nhất – đang tải lại…');
+  setTimeout(()=>location.replace(location.pathname+'?v='+nv+'&r='+Date.now()),700)}
+$('#upd').onclick=updateApp;
 fetch('nna-ver.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{t=t.trim();if(t&&t!==VER&&sessionStorage.getItem('nna-upd')!==t){sessionStorage.setItem('nna-upd',t);location.replace(location.pathname+'?v='+t)}}).catch(()=>{});
 hdr();go(vHome,'Ngôn ngữ Anh · HK1');cloudPull(true);
 </script>
