@@ -1,16 +1,16 @@
 /**
- * Máy chủ nhỏ cho app "Ngôn ngữ Anh · HK1" – chạy trên Google Sheets của học viên.
- * Lưu: tiến độ học (đồng bộ nhiều máy), bài thầy giao, nhận xét, bài viết.
+ * Máy chủ nhỏ cho app "Ngôn ngữ Anh · HK1" – lưu trên Google Sheets của học viên.
  *
- * CÀI ĐẶT (1 lần, ~5 phút):
- *  1. Mở Google Sheets mới (sheets.new), đặt tên "NNA – Tiến độ học".
- *  2. Tiện ích mở rộng → Apps Script → xoá hết mã mẫu → dán toàn bộ file này → Lưu.
- *  3. Chọn hàm "setup" → Chạy → cấp quyền (Xem lại quyền → chọn tài khoản → Nâng cao → Đi tới… → Cho phép).
- *  4. Triển khai → Tùy chọn triển khai mới → Loại: Ứng dụng web
- *       Thực thi với tư cách: Tôi · Người có quyền truy cập: Bất kỳ ai → Triển khai → sao chép URL ứng dụng web.
- *  5. Mở tab "CauHinh" trong Sheet: có MÃ HỌC VIÊN và MÃ PIN THẦY. Dán URL + mã học viên vào app (Kết nối Thầy).
- *
- * Không ai đọc được dữ liệu nếu không có URL + đúng mã. Đổi mã: chạy lại hàm "doiMa".
+ * CÀI ĐẶT (1 lần, làm trên MÁY TÍNH):
+ *  1. Mở https://script.google.com/create (đăng nhập Google của chị).
+ *  2. Xoá hết mã mẫu → dán toàn bộ mã này → bấm 💾 Lưu.
+ *  3. Trên thanh công cụ chọn hàm "setup" → bấm ▶ Chạy → cấp quyền
+ *     (Xem lại quyền → chọn tài khoản → Nâng cao → Đi tới… (không an toàn) → Cho phép).
+ *     Ô "Nhật ký thực thi" hiện MÃ HỌC VIÊN, MÃ PIN THẦY và link Google Sheets vừa tạo.
+ *  4. Triển khai → Tùy chọn triển khai mới → ⚙ chọn "Ứng dụng web"
+ *     Thực thi với tư cách: Tôi · Người có quyền truy cập: Bất kỳ ai → Triển khai → sao chép URL (đuôi /exec).
+ *  5. Trong app: Kết nối Thầy → dán URL + MÃ HỌC VIÊN → Lưu & kiểm tra.
+ * Đổi mã khi bị lộ: chọn hàm "doiMa" → Chạy.
  */
 
 const TABS = {
@@ -22,8 +22,15 @@ const TABS = {
   state: ['_state', ['json (tự động – không sửa)']]
 };
 
+function ss_() {
+  let ss = null; try { ss = SpreadsheetApp.getActive(); } catch (e) {}
+  if (ss) return ss;
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('SS_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  ss = SpreadsheetApp.create('NNA – Tiến độ học'); p.setProperty('SS_ID', ss.getId()); return ss;
+}
 function sh_(k) {
-  const ss = SpreadsheetApp.getActive();
+  const ss = ss_();
   const [name, head] = TABS[k];
   let s = ss.getSheetByName(name);
   if (!s) { s = ss.insertSheet(name); s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold'); s.setFrozenRows(1); }
@@ -35,8 +42,12 @@ function setup() {
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty('STUDENT_KEY')) doiMa();
   sh_('state').hideSheet();
-  const d = SpreadsheetApp.getActive().getSheetByName('Sheet1') || SpreadsheetApp.getActive().getSheetByName('Trang tính1');
-  if (d && SpreadsheetApp.getActive().getSheets().length > 1) SpreadsheetApp.getActive().deleteSheet(d);
+  const ss = ss_(), d = ss.getSheetByName('Sheet1') || ss.getSheetByName('Trang tính1');
+  if (d && ss.getSheets().length > 1) ss.deleteSheet(d);
+  console.log('MÃ HỌC VIÊN: ' + p.getProperty('STUDENT_KEY'));
+  console.log('MÃ PIN THẦY: ' + p.getProperty('TEACHER_PIN'));
+  console.log('Google Sheets dữ liệu: ' + ss.getUrl());
+  console.log('Tiếp theo: Triển khai → Tùy chọn triển khai mới → Ứng dụng web.');
 }
 
 function doiMa() {
