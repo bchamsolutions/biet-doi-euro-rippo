@@ -138,6 +138,7 @@ window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&a.inne
 <script src="hw-en1.js"></script>
 <script src="g3.js"></script>
 <script src="hw-en3.js"></script>
+<script src="hw-en5.js"></script>
 <script src="lv.js"></script>
 <script src="kho.js"></script>
 <script src="g6.js"></script>
@@ -402,7 +403,7 @@ function hwSet(kid,id,n,si){const h=hwOf(id);if(!h)return [];if(h.sets){if(si==n
   return a.concat(b).slice(0,n).map(x=>hwQ(h,x,id))}
 const EXAMS={euro:[
 ['2026-12-21','2026-12-21','Tiếng Việt – Đọc hiểu','7:30'],['2026-12-21','2026-12-21','Tiếng Việt – Viết','8:40'],['2026-12-22','2026-12-22','Toán','7:30'],
-['2026-12-21','2026-12-25','Tiếng Anh – Nói','theo lịch lớp'],['2026-12-21','2026-12-25','Tin học – Thực hành','theo lịch lớp'],
+['2026-12-24','2026-12-24','Tiếng Anh – Nói','theo lịch lớp'],['2026-12-21','2026-12-25','Tin học – Thực hành','theo lịch lớp'],
 ['2026-12-28','2026-12-28','Tin học – Lý thuyết','7:30'],['2026-12-28','2026-12-28','Lịch sử – Địa lí','9:15'],
 ['2026-12-29','2026-12-29','Tiếng Anh – Nghe, đọc, viết','7:30'],
 ['2026-12-30','2026-12-30','Công nghệ','7:30'],['2026-12-30','2026-12-30','Khoa học','9:15'],
@@ -415,8 +416,8 @@ const PLAN={euro:{
 '2026-12-20':['hw:tlv5-hk1','hw:tv5-de4','hw:ma5-de4','readen','note:Ôn lại bài văn mẫu, đi ngủ sớm'],
 '2026-12-21':['hw:ma5-de4','ma','note:Tối: ôn Toán lần cuối, chuẩn bị bút thước'],
 '2026-12-22':['hw:en5-hk1','unit','readen','ti'],
-'2026-12-23':['readen','hg','ti'],
-'2026-12-24':['hw:en5-hk1','unit','sc','note:Tin học thực hành: ôn gõ phím, tạo thư mục, chèn bảng trên máy'],
+'2026-12-23':['hw:en5-noi','readen','hg','ti','note:Mai thi nói Tiếng Anh: làm đủ 5 phần ôn thi nói, phần 3 và 4 nói to vào micro','note:Tối: mẹ hỏi thử 10 câu trong vở, con trả lời không nhìn bài'],
+'2026-12-24':['hw:en5-noi','hw:en5-hk1','unit','sc','note:Sáng: nói lại 10 câu thi nói 1 lượt trước khi đi học','note:Tin học thực hành: ôn gõ phím, tạo thư mục, chèn bảng trên máy'],
 '2026-12-25':['hg','ti','readvi'],
 '2026-12-26':['hw:en5-hk1','hg','ti','sc'],
 '2026-12-27':['ti','hg','cn'],
@@ -1061,7 +1062,7 @@ function render(){
 let newVer=false;
 const updBar=()=>newVer?`<button class="btn" data-a="upd" style="width:100%;margin-bottom:14px;background:#14935a;color:#fff;font-size:20px">🔄 Có bản mới · Bấm để cập nhật</button>`:'';
 function hardUpdate(){const a=$('#app');if(a)a.innerHTML='<div class="panel center"><p class="ti" style="font-size:26px">Đang cập nhật…</p></div>';
-  const fs=[location.pathname,'hw.js','hw-de4.js','hw-de1.js','tv1.js','hw-en1.js','g3.js','hw-en3.js','lv.js','kho.js','g6.js','hw-g6.js','en-dict.js','manifest.json','icon-192.png'];
+  const fs=[location.pathname,'hw.js','hw-de4.js','hw-de1.js','tv1.js','hw-en1.js','g3.js','hw-en3.js','hw-en5.js','lv.js','kho.js','g6.js','hw-g6.js','en-dict.js','manifest.json','icon-192.png'];
   Promise.all(fs.map(f=>fetch(f,{cache:'reload'}).catch(()=>{}))).then(()=>{try{caches&&caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))}catch(e){}setTimeout(()=>location.reload(),200)})}
 function vHome(){
   if(!loaded)return '<div class="panel center"><p class="ti" style="font-size:28px">Đang mở lớp học…</p><p class="small">Đang tải sao và tiến độ của cả biệt đội.</p></div>';
