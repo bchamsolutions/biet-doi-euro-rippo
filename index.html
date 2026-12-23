@@ -954,7 +954,7 @@ const FS=(()=>{
   }
   function start(){
     pull();
-    setInterval(()=>{if(!document.hidden)pull()},20000);
+    setInterval(()=>{if(!document.hidden)pull()},180000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
     addEventListener('online',()=>{pull()});
   }
