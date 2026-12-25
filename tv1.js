@@ -33,5 +33,7 @@ window.TV1L=[
 {n:78,v:{uân:['mùa xuân','huân chương','tuần lễ','khuân vác','chuẩn bị','tuần tra'],uât:['võ thuật','sản xuất','kỉ luật','nghệ thuật','tường thuật']},
  s:['Mùa xuân, cây cối đâm chồi.','Ông được tặng huân chương.','Anh tập võ thuật mỗi tuần.','Lớp em giữ kỉ luật tốt.','Bé chuẩn bị sách vở đi học.']},
 {n:79,v:{uyên:['bóng chuyền','truyện tranh','con thuyền','tuyên dương','khuyên bảo','luyện tập'],uyêt:['trăng khuyết','tuyết rơi','duyệt binh','quyết tâm','băng tuyết']},
- s:['Bé thích đọc truyện tranh.','Con thuyền lướt trên sông.','Đêm nay trăng khuyết.','Bạn Lan được cô tuyên dương.','Anh luyện tập bóng chuyền.']}
+ s:['Bé thích đọc truyện tranh.','Con thuyền lướt trên sông.','Đêm nay trăng khuyết.','Bạn Lan được cô tuyên dương.','Anh luyện tập bóng chuyền.']},
+{n:81,rev:1,v:{oan:['cây xoan','ngoan ngoãn'],oai:['quả xoài','điện thoại'],uê:['quê hương'],uy:['luỹ tre'],uân:['mùa xuân','tuần lễ'],uyên:['truyện tranh','tuyên dương'],uyêt:['trăng khuyết'],oa:['hoa tím'],ươc:['được khen']},
+ s:['Mùa xuân về, cây xoan trước ngõ nở hoa tím.','Bé Mai ngoan ngoãn, được cô tuyên dương.','Về nhà, Mai khoe với bà.','Bà thưởng cho Mai một quả xoài chín.','Tối đến, hai bà cháu đọc truyện tranh.']}
 ];
