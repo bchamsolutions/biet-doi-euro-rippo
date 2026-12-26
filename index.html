@@ -131,19 +131,19 @@ if(!String.prototype.trimStart)String.prototype.trimStart=function(){return this
 if(!String.prototype.trimEnd)String.prototype.trimEnd=function(){return this.replace(/\s+$/,'')};
 window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&a.innerHTML.indexOf('Đang mở lớp học')>-1&&!/panel/.test(a.innerHTML))a.innerHTML='<p style="padding:16px">Máy này chưa mở được app. Mẹ chụp màn hình này gửi Claude nhé.<br><small>'+String(m).replace(/</g,'&lt;')+' · dòng '+l+' · '+navigator.userAgent.replace(/</g,'')+'</small></p>'};setTimeout(function(){var a=document.getElementById('app');if(a&&a.innerHTML.indexOf('<p>Đang mở lớp học')===0)a.innerHTML+='<p style="padding:0 16px"><small>Vẫn chưa mở được. Mẹ chụp màn hình này gửi Claude nhé.<br>'+navigator.userAgent.replace(/</g,'')+'</small></p>'},12000)</script>
 <div id="modal" hidden></div>
-<script src="hw.js?v=12260646"></script>
-<script src="hw-de4.js?v=12260646"></script>
-<script src="hw-de1.js?v=12260646"></script>
-<script src="tv1.js?v=12260646"></script>
-<script src="hw-en1.js?v=12260646"></script>
-<script src="g3.js?v=12260646"></script>
-<script src="hw-en3.js?v=12260646"></script>
-<script src="hw-en5.js?v=12260646"></script>
-<script src="lv.js?v=12260646"></script>
-<script src="kho.js?v=12260646"></script>
-<script src="g6.js?v=12260646"></script>
-<script src="hw-g6.js?v=12260646"></script>
-<script src="en-dict.js?v=12260646"></script>
+<script src="hw.js?v=12260708"></script>
+<script src="hw-de4.js?v=12260708"></script>
+<script src="hw-de1.js?v=12260708"></script>
+<script src="tv1.js?v=12260708"></script>
+<script src="hw-en1.js?v=12260708"></script>
+<script src="g3.js?v=12260708"></script>
+<script src="hw-en3.js?v=12260708"></script>
+<script src="hw-en5.js?v=12260708"></script>
+<script src="lv.js?v=12260708"></script>
+<script src="kho.js?v=12260708"></script>
+<script src="g6.js?v=12260708"></script>
+<script src="hw-g6.js?v=12260708"></script>
+<script src="en-dict.js?v=12260708"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -1081,7 +1081,7 @@ const GOOD_IDEAS=['Giúp em/anh chị học bài','Phụ mẹ dọn nhà, rửa 
 function goodList(k){return Array.isArray(k.good)?k.good:[]}
 function goodCard(id){const g=goodList(st.kids[id]),tot=g.reduce((a,x)=>a+(x.n||0),0);
   return `<div class="panel" style="margin-top:16px;border:3px solid #f2b705;background:#fffbea"><h3 style="margin:0 0 4px">💛 Việc tốt của ${esc(KIDS[id].name)}${g.length?` · ${g.length} lần · +${tot} sao`:''}</h3>`+
-  (g.length?`<ul class="l" style="margin:6px 0 0">${g.slice(0,3).map(x=>`<li><span>${new Date(x.d).toLocaleDateString('vi-VN')} · ${esc(x.t)}</span><strong>+${x.n} ⭐</strong></li>`).join('')}</ul><p class="small" style="margin:6px 0 0">Mẹ đã ghi nhận. Con tiếp tục giúp đỡ mọi người nhé!</p>`
+  `<div class="row" style="margin:0 0 6px"><button class="btn y" style="min-height:0;padding:8px 14px;font-size:15px" data-a="goodAsk" data-k="${id}">🔒 Mẹ ghi nhận việc tốt</button></div>`+(g.length?`<ul class="l" style="margin:6px 0 0">${g.slice(0,3).map(x=>`<li><span>${new Date(x.d).toLocaleDateString('vi-VN')} · ${esc(x.t)}</span><strong>+${x.n} ⭐</strong></li>`).join('')}</ul><p class="small" style="margin:6px 0 0">Mẹ đã ghi nhận. Con tiếp tục giúp đỡ mọi người nhé!</p>`
   :`<p class="small" style="margin:0">Khi con giúp đỡ người khác (ông bà, bố mẹ, anh chị em, bạn bè), mẹ sẽ ghi nhận và thưởng sao ở đây.</p>`)+`</div>`}
 function goodBoard(){const all=[];for(const id of IDS)for(const x of goodList(st.kids[id]))all.push(Object.assign({id},x));all.sort((a,b)=>b.d-a.d);if(!all.length)return '';
   return `<div class="panel" style="border:3px solid #f2b705;background:#fffbea"><h3 style="margin:0 0 6px">💛 Bảng việc tốt của biệt đội</h3><ul class="l" style="margin:0">${all.slice(0,5).map(x=>`<li><span><strong>${esc(KIDS[x.id].name)}</strong> · ${esc(x.t)} <span class="small">(${new Date(x.d).toLocaleDateString('vi-VN')})</span></span><strong>+${x.n} ⭐</strong></li>`).join('')}</ul></div>`}
@@ -1248,9 +1248,11 @@ function lkKey(v){lk.buf.push(v);lk.msg='';if(lk.buf.length<3){drawLock();return
 function enterKid(id){if(lockOf(id))askLock(id);else{ui.kid=id;go('kid')}}
 function lockPanel(){return `<div class="panel"><h3 style="margin-top:0">Khóa cho từng con</h3><p class="small" style="margin-top:0">Mỗi con có mật mã 3 hình riêng. Bạn nào không biết mật mã thì không vào được góc của bạn khác.</p><ul class="l">${IDS.map(id=>{const c=lockOf(id);return `<li><span><strong>${KIDS[id].name}</strong> · ${c?'Mật mã: <span style="font-size:24px">'+c.split('-').map(i=>LKP[+i]).join(' ')+'</span>':'Không khóa'}</span><span class="row"><button class="btn p" data-a="setlock" data-k="${id}">${c?'Đổi mật mã':'Đặt mật mã'}</button>${c?`<button class="btn" data-a="unlock" data-k="${id}">Bỏ khóa</button>`:''}</span></li>`}).join('')}</ul></div>`}
 
-function askPin(){pinBuf='';drawPin()}
-function drawPin(){const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="mb" role="dialog" aria-label="Nhập mã PIN"><h2 style="font-size:28px">Góc của mẹ</h2><p class="small">Nhập mã PIN 4 số${st.cfg.pin==='1234'?' (mặc định 1234, mẹ nhớ đổi nhé)':''}.</p><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}</div><p id="pe" class="center" style="color:var(--no);font-weight:800;min-height:24px"></p><div class="pad">${[1,2,3,4,5,6,7,8,9,'×',0,'⌫'].map(x=>`<button data-a="pin" data-v="${x}">${x}</button>`).join('')}</div></div>`}
-function pinKey(v){if(v==='×'){$('#modal').hidden=true;return}if(v==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=v;drawPin();if(pinBuf.length===4){if(pinBuf===String(st.cfg.pin)){$('#modal').hidden=true;go('mom')}else{pinBuf='';drawPin();$('#pe').textContent='Sai mã PIN, thử lại nhé'}}}
+let pinGood=null,goodOpen=null;
+function askPin(g){pinGood=g||null;pinBuf='';drawPin()}
+function drawGood(id){goodOpen=id;const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="mb" role="dialog" aria-label="Ghi nhận việc tốt" style="text-align:left;max-height:90vh;overflow:auto"><h2 style="font-size:26px;margin-top:0">${esc(KIDS[id].name)}</h2>${goodMom(id)}<div class="row" style="margin-top:12px"><button class="btn p" data-a="goodClose">Xong</button></div></div>`}
+function drawPin(){const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="mb" role="dialog" aria-label="Nhập mã PIN"><h2 style="font-size:28px">${pinGood?'Mẹ ghi nhận việc tốt':'Góc của mẹ'}</h2><p class="small">Nhập mã PIN 4 số${st.cfg.pin==='1234'?' (mặc định 1234, mẹ nhớ đổi nhé)':''}.</p><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}</div><p id="pe" class="center" style="color:var(--no);font-weight:800;min-height:24px"></p><div class="pad">${[1,2,3,4,5,6,7,8,9,'×',0,'⌫'].map(x=>`<button data-a="pin" data-v="${x}">${x}</button>`).join('')}</div></div>`}
+function pinKey(v){if(v==='×'){$('#modal').hidden=true;return}if(v==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=v;drawPin();if(pinBuf.length===4){if(pinBuf===String(st.cfg.pin)){$('#modal').hidden=true;if(pinGood){const g=pinGood;pinGood=null;drawGood(g)}else go('mom')}else{pinBuf='';drawPin();$('#pe').textContent='Sai mã PIN, thử lại nhé'}}}
 function vMom(){
   const pend=Object.entries(st.red).filter(([,r])=>r.status==='pending').sort((a,b)=>a[1].at-b[1].at);
   const c=st.cfg;
@@ -1375,9 +1377,11 @@ document.addEventListener('click',e=>{
   else if(a==='mom'){if(loaded)askPin()}
   else if(a==='pin')pinKey(d.v);
   else if(a==='ok'||a==='no'){const r=st.red[d.r];if(!r||r.status!=='pending')return;const k=st.kids[r.kid];r.status=a;r.done=Date.now();if(a==='ok'){k.piggy+=r.vnd;checkBadges(r.kid)}else k.stars+=r.stars;save('redeem/'+d.r);save('kids/'+r.kid);render()}
+  else if(a==='goodAsk'){if(loaded)askPin(d.k)}
+  else if(a==='goodClose'){goodOpen=null;$('#modal').hidden=true;render()}
   else if(a==='goodIdea'){const i=$('#g_'+d.k);if(i){i.value=d.t;i.focus()}}
-  else if(a==='good'){const i=$('#g_'+d.k),tx=(i&&i.value||'').trim(),m=$('#gm_'+d.k);if(!tx){if(m)m.textContent='Mẹ ghi việc tốt con đã làm trước nhé.';return}let v=+d.v;if(d.v==='custom'){const n=$('#gn_'+d.k);v=parseInt(n&&n.value,10);if(!(v>=1&&v<=100)){if(m)m.textContent='Mẹ nhập số sao từ 1 đến 100 nhé.';return}}const k=st.kids[d.k];k.good=[{d:Date.now(),t:tx.slice(0,80),n:v}].concat(goodList(k)).slice(0,60);k.stars+=v;k.earned+=v;checkBadges(d.k);save('kids/'+d.k);render()}
-  else if(a==='goodDel'){const k=st.kids[d.k],g=goodList(k).slice(),x=g[+d.i];if(!x)return;if(!confirm('Xóa việc tốt này và trả lại '+x.n+' sao?'))return;g.splice(+d.i,1);k.good=g;k.stars=Math.max(0,k.stars-x.n);k.earned=Math.max(0,k.earned-x.n);save('kids/'+d.k);render()}
+  else if(a==='good'){const i=$('#g_'+d.k),tx=(i&&i.value||'').trim(),m=$('#gm_'+d.k);if(!tx){if(m)m.textContent='Mẹ ghi việc tốt con đã làm trước nhé.';return}let v=+d.v;if(d.v==='custom'){const n=$('#gn_'+d.k);v=parseInt(n&&n.value,10);if(!(v>=1&&v<=100)){if(m)m.textContent='Mẹ nhập số sao từ 1 đến 100 nhé.';return}}const k=st.kids[d.k];k.good=[{d:Date.now(),t:tx.slice(0,80),n:v}].concat(goodList(k)).slice(0,60);k.stars+=v;k.earned+=v;checkBadges(d.k);save('kids/'+d.k);render();if(goodOpen){drawGood(goodOpen);const mm=$('#gm_'+d.k);if(mm)mm.textContent='✅ Đã thưởng '+v+' sao.'}}
+  else if(a==='goodDel'){const k=st.kids[d.k],g=goodList(k).slice(),x=g[+d.i];if(!x)return;if(!confirm('Xóa việc tốt này và trả lại '+x.n+' sao?'))return;g.splice(+d.i,1);k.good=g;k.stars=Math.max(0,k.stars-x.n);k.earned=Math.max(0,k.earned-x.n);save('kids/'+d.k);render();if(goodOpen)drawGood(goodOpen)}
   else if(a==='adj'){const k=st.kids[d.k],v=+d.v;k.stars=Math.max(0,k.stars+v);if(v>0)k.earned+=v;checkBadges(d.k);save('kids/'+d.k);render()}
   else if(a==='reset'){const id=d.k;confirmBox(`Xóa toàn bộ sao, heo đất và tiến độ của ${KIDS[id].name}? Không hoàn tác được.`,()=>{st.kids[id]=blank();save('kids/'+id);render()})}
   else if(a==='mclose'){$('#modal').hidden=true}
