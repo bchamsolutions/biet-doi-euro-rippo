@@ -131,19 +131,19 @@ if(!String.prototype.trimStart)String.prototype.trimStart=function(){return this
 if(!String.prototype.trimEnd)String.prototype.trimEnd=function(){return this.replace(/\s+$/,'')};
 window.onerror=function(m,f,l){var a=document.getElementById('app');if(a&&a.innerHTML.indexOf('Đang mở lớp học')>-1&&!/panel/.test(a.innerHTML))a.innerHTML='<p style="padding:16px">Máy này chưa mở được app. Mẹ chụp màn hình này gửi Claude nhé.<br><small>'+String(m).replace(/</g,'&lt;')+' · dòng '+l+' · '+navigator.userAgent.replace(/</g,'')+'</small></p>'};setTimeout(function(){var a=document.getElementById('app');if(a&&a.innerHTML.indexOf('<p>Đang mở lớp học')===0)a.innerHTML+='<p style="padding:0 16px"><small>Vẫn chưa mở được. Mẹ chụp màn hình này gửi Claude nhé.<br>'+navigator.userAgent.replace(/</g,'')+'</small></p>'},12000)</script>
 <div id="modal" hidden></div>
-<script src="hw.js?v=12260708"></script>
-<script src="hw-de4.js?v=12260708"></script>
-<script src="hw-de1.js?v=12260708"></script>
-<script src="tv1.js?v=12260708"></script>
-<script src="hw-en1.js?v=12260708"></script>
-<script src="g3.js?v=12260708"></script>
-<script src="hw-en3.js?v=12260708"></script>
-<script src="hw-en5.js?v=12260708"></script>
-<script src="lv.js?v=12260708"></script>
-<script src="kho.js?v=12260708"></script>
-<script src="g6.js?v=12260708"></script>
-<script src="hw-g6.js?v=12260708"></script>
-<script src="en-dict.js?v=12260708"></script>
+<script src="hw.js?v=12260712"></script>
+<script src="hw-de4.js?v=12260712"></script>
+<script src="hw-de1.js?v=12260712"></script>
+<script src="tv1.js?v=12260712"></script>
+<script src="hw-en1.js?v=12260712"></script>
+<script src="g3.js?v=12260712"></script>
+<script src="hw-en3.js?v=12260712"></script>
+<script src="hw-en5.js?v=12260712"></script>
+<script src="lv.js?v=12260712"></script>
+<script src="kho.js?v=12260712"></script>
+<script src="g6.js?v=12260712"></script>
+<script src="hw-g6.js?v=12260712"></script>
+<script src="en-dict.js?v=12260712"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -1079,10 +1079,18 @@ function vHome(){
 /* ---------- Việc tốt: mẹ ghi nhận và cho sao ---------- */
 const GOOD_IDEAS=['Giúp em/anh chị học bài','Phụ mẹ dọn nhà, rửa chén','Nhường đồ chơi cho em','Giúp bạn ở lớp','Chăm sóc ông bà','Tự dọn phòng, xếp đồ'];
 function goodList(k){return Array.isArray(k.good)?k.good:[]}
+function goodReqs(k){return Array.isArray(k.goodReq)?k.goodReq:[]}
+function drawGoodKid(id,msg){goodOpen=null;const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="mb" role="dialog" aria-label="Con kể việc tốt" style="text-align:left;max-height:90vh;overflow:auto"><h2 style="font-size:26px;margin-top:0">💛 ${esc(KIDS[id].name)} kể việc tốt</h2><p class="small" style="margin-top:0">Con đã giúp ai, làm việc gì? Gửi để mẹ duyệt và thưởng sao.</p>
+  <input class="t" id="gk_${id}" maxlength="80" placeholder="VD: con giúp em làm bài" style="font-size:16px">
+  <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:6px">${GOOD_IDEAS.map(s=>`<button class="btn" style="padding:6px 12px;min-height:0;font-size:13px;background:#fff3bf;border:1px solid #f2b705;border-radius:999px" data-a="goodKidIdea" data-k="${id}" data-t="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+  <p id="gkm_${id}" class="small" style="min-height:20px;font-weight:800">${msg||''}</p>
+  <div class="row"><button class="btn y" data-a="goodSend" data-k="${id}">Gửi mẹ duyệt</button><button class="btn" data-a="goodClose">Đóng</button></div></div>`}
+function goodPend(){const out=[];for(const id of IDS)goodReqs(st.kids[id]).forEach(x=>out.push(Object.assign({id},x)));out.sort((a,b)=>a.d-b.d);
+  return `<div class="panel" style="border:3px solid #f2b705;background:#fffbea"><h3 style="margin-top:0">💛 Việc tốt chờ mẹ duyệt (${out.length})</h3>${out.length?`<ul class="l">${out.map(x=>`<li style="display:block"><div><strong>${esc(KIDS[x.id].name)}</strong>: ${esc(x.t)} <span class="small">(${new Date(x.d).toLocaleString('vi-VN')})</span></div><div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px">${[1,2,3,5].map(v=>`<button class="btn y" style="min-height:0;padding:6px 12px" data-a="goodOk" data-k="${x.id}" data-q="${x.q}" data-v="${v}">+${v}</button>`).join('')}<input class="t" id="go_${x.q}" type="number" inputmode="numeric" min="1" max="100" placeholder="Số sao" style="width:110px;font-size:15px"><button class="btn y" style="min-height:0;padding:6px 12px" data-a="goodOk" data-k="${x.id}" data-q="${x.q}" data-v="custom">Duyệt</button><button class="btn" style="min-height:0;padding:6px 12px;background:#ffe3e3;color:#c92a2a" data-a="goodNo" data-k="${x.id}" data-q="${x.q}">Không duyệt</button></div><p id="gom_${x.q}" class="small" style="margin:4px 0 0"></p></li>`).join('')}</ul>`:'<p class="small">Chưa có việc tốt nào các con gửi.</p>'}</div>`}
 function goodCard(id){const g=goodList(st.kids[id]),tot=g.reduce((a,x)=>a+(x.n||0),0);
   return `<div class="panel" style="margin-top:16px;border:3px solid #f2b705;background:#fffbea"><h3 style="margin:0 0 4px">💛 Việc tốt của ${esc(KIDS[id].name)}${g.length?` · ${g.length} lần · +${tot} sao`:''}</h3>`+
-  `<div class="row" style="margin:0 0 6px"><button class="btn y" style="min-height:0;padding:8px 14px;font-size:15px" data-a="goodAsk" data-k="${id}">🔒 Mẹ ghi nhận việc tốt</button></div>`+(g.length?`<ul class="l" style="margin:6px 0 0">${g.slice(0,3).map(x=>`<li><span>${new Date(x.d).toLocaleDateString('vi-VN')} · ${esc(x.t)}</span><strong>+${x.n} ⭐</strong></li>`).join('')}</ul><p class="small" style="margin:6px 0 0">Mẹ đã ghi nhận. Con tiếp tục giúp đỡ mọi người nhé!</p>`
-  :`<p class="small" style="margin:0">Khi con giúp đỡ người khác (ông bà, bố mẹ, anh chị em, bạn bè), mẹ sẽ ghi nhận và thưởng sao ở đây.</p>`)+`</div>`}
+  `<div class="row" style="margin:0 0 6px"><button class="btn y" style="min-height:0;padding:8px 14px;font-size:15px" data-a="goodKid" data-k="${id}">✍️ Con kể việc tốt</button></div>`+(goodReqs(st.kids[id]).length?`<p class="small" style="margin:0 0 6px;font-weight:800;color:#b35c00">⏳ Đang chờ mẹ duyệt: ${goodReqs(st.kids[id]).map(x=>esc(x.t)).join(' · ')}</p>`:'')+(g.length?`<ul class="l" style="margin:6px 0 0">${g.slice(0,3).map(x=>`<li><span>${new Date(x.d).toLocaleDateString('vi-VN')} · ${esc(x.t)}</span><strong>+${x.n} ⭐</strong></li>`).join('')}</ul><p class="small" style="margin:6px 0 0">Mẹ đã ghi nhận. Con tiếp tục giúp đỡ mọi người nhé!</p>`
+  :`<p class="small" style="margin:0">Khi con giúp đỡ người khác (ông bà, bố mẹ, anh chị em, bạn bè), con bấm “Con kể việc tốt” để gửi mẹ. Mẹ duyệt xong con được thưởng sao.</p>`)+`</div>`}
 function goodBoard(){const all=[];for(const id of IDS)for(const x of goodList(st.kids[id]))all.push(Object.assign({id},x));all.sort((a,b)=>b.d-a.d);if(!all.length)return '';
   return `<div class="panel" style="border:3px solid #f2b705;background:#fffbea"><h3 style="margin:0 0 6px">💛 Bảng việc tốt của biệt đội</h3><ul class="l" style="margin:0">${all.slice(0,5).map(x=>`<li><span><strong>${esc(KIDS[x.id].name)}</strong> · ${esc(x.t)} <span class="small">(${new Date(x.d).toLocaleDateString('vi-VN')})</span></span><strong>+${x.n} ⭐</strong></li>`).join('')}</ul></div>`}
 function goodMom(id){const g=goodList(st.kids[id]);
@@ -1256,7 +1264,8 @@ function pinKey(v){if(v==='×'){$('#modal').hidden=true;return}if(v==='⌫')pinB
 function vMom(){
   const pend=Object.entries(st.red).filter(([,r])=>r.status==='pending').sort((a,b)=>a[1].at-b[1].at);
   const c=st.cfg;
-  return `<div class="panel"><h3 style="margin-top:0">Chờ mẹ duyệt (${pend.length})</h3>${pend.length?`<ul class="l">${pend.map(([id,r])=>`<li><span><strong>${esc((KIDS[r.kid]||{}).name||'')}</strong> đổi ${r.stars} sao → <strong>${vnd(r.vnd)}</strong> · ${new Date(r.at).toLocaleString('vi-VN')}</span><span class="row"><button class="btn p" data-a="ok" data-r="${esc(id)}">Đã bỏ heo</button><button class="btn" data-a="no" data-r="${esc(id)}">Từ chối, trả sao</button></span></li>`).join('')}</ul>`:'<p class="small">Không có yêu cầu nào.</p>'}</div>
+  return `<div class="panel"><h3 style="margin-top:0">🐷 Đổi sao bỏ heo chờ duyệt (${pend.length})</h3>${pend.length?`<ul class="l">${pend.map(([id,r])=>`<li><span><strong>${esc((KIDS[r.kid]||{}).name||'')}</strong> đổi ${r.stars} sao → <strong>${vnd(r.vnd)}</strong> · ${new Date(r.at).toLocaleString('vi-VN')}</span><span class="row"><button class="btn p" data-a="ok" data-r="${esc(id)}">Đã bỏ heo</button><button class="btn" data-a="no" data-r="${esc(id)}">Từ chối, trả sao</button></span></li>`).join('')}</ul>`:'<p class="small">Không có yêu cầu nào.</p>'}</div>
+  ${goodPend()}
   <div class="two">${IDS.map(momKid).join('')}</div>
   ${fsPanel()}
   ${lockPanel()}
@@ -1378,6 +1387,10 @@ document.addEventListener('click',e=>{
   else if(a==='pin')pinKey(d.v);
   else if(a==='ok'||a==='no'){const r=st.red[d.r];if(!r||r.status!=='pending')return;const k=st.kids[r.kid];r.status=a;r.done=Date.now();if(a==='ok'){k.piggy+=r.vnd;checkBadges(r.kid)}else k.stars+=r.stars;save('redeem/'+d.r);save('kids/'+r.kid);render()}
   else if(a==='goodAsk'){if(loaded)askPin(d.k)}
+  else if(a==='goodKid'){drawGoodKid(d.k)}
+  else if(a==='goodKidIdea'){const i=$('#gk_'+d.k);if(i){i.value=d.t;i.focus()}}
+  else if(a==='goodSend'){const i=$('#gk_'+d.k),tx=(i&&i.value||'').trim(),m=$('#gkm_'+d.k),k=st.kids[d.k];if(tx.length<3){if(m)m.textContent='Con viết việc tốt con đã làm nhé.';return}const rq=goodReqs(k);if(rq.length>=5){if(m)m.textContent='Con đã gửi 5 việc, chờ mẹ duyệt rồi gửi tiếp nhé.';return}k.goodReq=rq.concat([{q:Date.now().toString(36)+R(1000),d:Date.now(),t:tx.slice(0,80)}]);save('kids/'+d.k);render();drawGoodKid(d.k,'✅ Đã gửi mẹ. Mẹ duyệt xong con sẽ được sao!')}
+  else if(a==='goodOk'||a==='goodNo'){const k=st.kids[d.k],rq=goodReqs(k),x=rq.find(r=>r.q===d.q);if(!x)return;let v=0;if(a==='goodOk'){v=+d.v;if(d.v==='custom'){const n=$('#go_'+d.q);v=parseInt(n&&n.value,10);if(!(v>=1&&v<=100)){const mm=$('#gom_'+d.q);if(mm)mm.textContent='Mẹ nhập số sao từ 1 đến 100 nhé.';return}}k.good=[{d:Date.now(),t:x.t,n:v}].concat(goodList(k)).slice(0,60);k.stars+=v;k.earned+=v;checkBadges(d.k)}k.goodReq=rq.filter(r=>r.q!==d.q);save('kids/'+d.k);render()}
   else if(a==='goodClose'){goodOpen=null;$('#modal').hidden=true;render()}
   else if(a==='goodIdea'){const i=$('#g_'+d.k);if(i){i.value=d.t;i.focus()}}
   else if(a==='good'){const i=$('#g_'+d.k),tx=(i&&i.value||'').trim(),m=$('#gm_'+d.k);if(!tx){if(m)m.textContent='Mẹ ghi việc tốt con đã làm trước nhé.';return}let v=+d.v;if(d.v==='custom'){const n=$('#gn_'+d.k);v=parseInt(n&&n.value,10);if(!(v>=1&&v<=100)){if(m)m.textContent='Mẹ nhập số sao từ 1 đến 100 nhé.';return}}const k=st.kids[d.k];k.good=[{d:Date.now(),t:tx.slice(0,80),n:v}].concat(goodList(k)).slice(0,60);k.stars+=v;k.earned+=v;checkBadges(d.k);save('kids/'+d.k);render();if(goodOpen){drawGood(goodOpen);const mm=$('#gm_'+d.k);if(mm)mm.textContent='✅ Đã thưởng '+v+' sao.'}}
